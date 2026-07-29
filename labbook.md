@@ -1,0 +1,20 @@
+# Lab Book
+
+## Data Structure of crawled data from uniprot:
+uniprot_animals/
+├── all_animals.tsv
+├── manifest.tsv
+├── species/
+│   ├── homo_sapiens.tsv
+│   ├── mus_musculus.tsv
+│   ├── gallus_gallus.tsv
+│   └── ...
+├── taxonomy/
+│   ├── homo_sapiens.json
+│   ├── mus_musculus.json
+│   ├── gallus_gallus.json
+│   └── ...
+└── logs/
+    ├── homo_sapiens.log
+    ├── mus_musculus.log
+    └── ...
