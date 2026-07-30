@@ -18,3 +18,7 @@ uniprot_animals/
     ├── homo_sapiens.log
     ├── mus_musculus.log
     └── ...
+
+
+create sqlite scheme
+sqlite3 protein_warehouse.db < scheme.sql
