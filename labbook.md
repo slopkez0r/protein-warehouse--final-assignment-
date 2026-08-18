@@ -22,3 +22,13 @@ uniprot_animals/
 
 create sqlite scheme
 sqlite3 protein_warehouse.db < scheme.sql
+
+
+
+
+init react vite 
+
+npm create vite@latest frontend -- --template react
+cd frontend
+npm install
+npm run dev
