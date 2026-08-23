@@ -13,6 +13,23 @@ class DbHandler{
         return this.#loadDb(sql)["COUNT(*)"];
     }
 
+    getCountWithCondition(model, condition){
+        const fields = Object.keys(condition);
+        const values = Object.values(condition).map((x) => this.#checktype(x));
+        var filterStatement = "WHERE ";
+
+        for(var i = 0; i<fields.length; i++){
+            if((fields[i] != "operator")){
+                if(i>0){
+                filterStatement += " AND ";
+                }
+                filterStatement += (fields[i] + condition.operator + values[i]);
+            }
+        }
+        var sql = `SELECT COUNT(*) FROM ${model.toUpperCase()} ${filterStatement};`
+        return this.#loadDb(sql)["COUNT(*)"];
+    }
+
     createOne(model_name, record){
         const columns = Object.keys(record).join(", ");
         const values = Object.values(record).map((x) => this.#checktype(x)).join(", ");
@@ -70,7 +87,7 @@ class DbHandler{
         var filterStatement = "WHERE ";
 
         for(var i = 0; i<fields.length; i++){
-            if((fields[i] != "operator") && (fields[i]!="by") && (fields[i]!="type")){
+            if((fields[i] != "operator")){
                 if(i>0){
                 filterStatement += " AND ";
                 }
@@ -87,30 +104,27 @@ class DbHandler{
         var filterStatement = "WHERE ";
 
         for(var i = 0; i<fields.length; i++){
-            if((fields[i] != "operator") && (fields[i]!="by") && (fields[i]!="type")){
+            if((fields[i] != "operator")){
                 if(i>0){
                 filterStatement += " AND ";
                 }
                 filterStatement += (fields[i] + search.operator + values[i]);
             }
         }
-        var sql = `SELECT * FROM ${model.toUpperCase()} ${filterStatement} ORDER BY ${search.by.toLowerCase()} ${search.type.toUpperCase()};`
+        var sql = `SELECT * FROM ${model.toUpperCase()} ${filterStatement};`
         return this.#loadDbMany(sql);
     }
     
     //#-private
     
     #loadDb(sql){
-        console.log(sql);
         const db = new Database(this.db_path, { readonly: true });
         const result = db.prepare(sql).get();
-        console.log(result);
         db.close();
         return result;
     }
 
     #persistDb(sql){
-        console.log(sql);
         const db = new Database(this.db_path);
         db.prepare(sql).run();
         db.close();
@@ -126,10 +140,8 @@ class DbHandler{
     }
 
     #loadDbMany(sql){
-        console.log(sql);
         const db = new Database(this.db_path, {readonly: true});
         const result = db.prepare(sql).all();
-        console.log(result);
         db.close();
         return result;
     }
