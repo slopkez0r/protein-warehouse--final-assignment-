@@ -1,41 +1,57 @@
 const DbHandler = require("./shandler");
 const [Validator, StringNormalizer] = require("./assist");
 const path = require("path");
-const db = new DbHandler(path.join(__dirname, "../db/protein_warehouse.sb"));
+const db = new DbHandler(path.join(__dirname, "../db/protein_warehouse.db"));
 const validator = new Validator(db);
 
-//TODO: Pagination (filtering of results)
+class WarehouseAnalytics{
+    
+    constructor(db){
+        this.db = db;
+    }
 
+    getStats(){
+        return {
+            proteins: this.db.getCount("protein"),
+            organisms: this.db.getCount("organism"),
+            go_terms: this.db.getCount("go_term")
+        };
+    }
 
-//TODO: basic endpoints
+    #getSubtreeWithProteinCounts(taxon_id){
+        const taxon = this.db.search("taxonomy", {"taxon_id": taxon_id, "operator": "="});
+        if(!taxon){
+            return {};
+        }
+        const children = this.db.searchMany("taxonomy", {"parent_taxon_id": taxon_id, "operator":"="});
+        
+        const proteinsCount = this.db.getCountWithCondition("protein", {
+                "organism_taxon_id":taxon_id,
+                "operator": "="
+            });
+
+        const proteinsCountSum  = children.reduce()
+        
+            
+        return {
+            ...taxon,
+            proteinsCount: proteinsCountSum,
+            children: children.map(child => this.getSubtreeWithProteinCounts(child.taxon_id))
+        };
+    }
+
+    getDataSunburst(){
+        const tree = this.#getSubtreeWithProteinCounts(2759);
+
+    }
+}
+
 class Model{
     constructor(db){
         this.db = db;
-        this.validator = validator;
     }
-
-    //returns model object
-    readOne(id){
-        return this.db.readOne(this.constructor.name.toLowerCase(), id);
-    }
-
-    //returns model object
-    search(search){
-        return this.db.search(this.constructor.name.toLowerCase(), search);
-        //pagination needed
-    }
-
     readMany(){
         return this.db.readAll(this.constructor.name.toLowerCase());
-    }
-
-    searchMany(search){
-        return this.db.searchMany(this.constructor.name.toLowerCase(), search);
-        //pagination needed
-    }
-
-    updateOne(record){
-        //toimplement
     }
 
     deleteOne(id){
@@ -48,34 +64,57 @@ class Model{
 }
 
 class Organism extends Model {
-
+    
     createOne(data){
         const record = {
             taxon_id: data.taxon_id,
-            mnemonic: data.mnemonic.toUpperCase(),
-            scientific_name: StringNormalizer.normalize(data.scientific_name),
-            common_name: data.common_name.toLowerCase(),
-            taxon_rank: "species",
+            mnemonic: data.mnemonic
+        }
+        validator.uniqueCheck("organism", record, ["taxon_id"]);
+        this.db.createOne("organism", record);
+    }
+}
+
+class Taxonomy extends Model{
+    createOne(data){
+        const record = {
+            taxon_id: data.taxon_id,
+            scientific_name: data.scientific_name,
+            common_name: data.common_name,
+            taxon_rank: data.taxon_rank,
             parent_taxon_id: data.parent_taxon_id
         }
-        this.validateRecord(record);
-        this.db.createOne(this.constructor.name.toLowerCase(), record);
+        validator.uniqueCheck("taxonomy", record, ["taxon_id", "scientific_name", "common_name"]);
+        validator.existsCheck("taxonomy", record, ["taxon_rank", "parent_taxon_id"]);
+        this.db.createOne("taxonomy", record);
     }
 
-    validateRecord(constructorName, record){
-        const referenceFieldsDublets = ["taxon_id", "mnemonic", "scientific_name", "common_name"];
-        const referenceFieldsExist = ["parent_taxon_id"];
-        const referenceFieldsEqual = {"is_cellular":1, "taxon_rank": "species"};
-        this.validator.uniqueCheck(constructorName, record, referenceFieldsDublets);
-        this.validator.equalCheck(constructorName, record, referenceFieldsEqual);
-        this.validator.existisCheck(constructorName, record, referenceFieldsExist);
+    getTaxonomyForOrganism(taxon_id){
+        const taxon = this.db.search("taxonomy", {"taxon_id": taxon_id, "operator": "="});
+        if(!taxon){
+            return [];
+        }
+        return [taxon, ...this.getTaxonomyForOrganism(taxon.parent_taxon_id)];
+    }
 
+    getSubtree(taxon_id){
+        const taxon = this.db.search("taxonomy", {"taxon_id": taxon_id, "operator": "="});
+        
+        if(!taxon){
+            return {};
+        }
+        const children = this.db.searchMany("taxonomy", {"parent_taxon_id": taxon_id, "operator":"="});
+        return {
+            ...taxon,
+            children: children.map(child => this.getSubtree(child.taxon_id))
+        };
     }
 }
 
 class Protein extends Model {
     createOne(data){
         const record = {
+            ...data,
             entry_id: data.entry_id.toUpperCase(),
             entry_name: data.entry_name.toUpperCase(),
             gene_names: data.gene_name.toUpperCase(),
@@ -93,8 +132,11 @@ class Protein extends Model {
             similarity:
                 data.similarity.includes("SIMILARITY:") ? data.similarity.toUpperCase() : `SIMILARITY: ${data.similarity}`,
             sequence: data.sequence.toUpperCase(),
-            ...data
         }
+        this.validateRecord("protein", record);
+        validator.existisCheck("go_term", data.go, ["go_term"]);
+        this.db.createOne("protein", record);
+        this.db.createOne("protein_go", record);
     }
 
     validateRecord(constructorName, record){
@@ -102,12 +144,31 @@ class Protein extends Model {
         const referenceFieldsExist = ["organism_taxon_id"];
         const referenceFieldsRange = {"annotation_score": {min: 0, max: 5}};
         const referenceNotLowerZero = ["length", "mass"];
-        this.validator.uniqueCheck(constructorName, record, referenceFieldsDublets);
-        this.validator.existisCheck(constructorName, record, referenceFieldsExist);
-        this.validator.rangeCheck(constructorName, record, referenceFieldsRange);
-        this.validator.checkMoreThanZero(constructorName, record, referenceNotLowerZero);
+        validator.uniqueCheck(constructorName, record, referenceFieldsDublets);
+        validator.existisCheck(constructorName, record, referenceFieldsExist);
+        validator.rangeCheck(constructorName, record, referenceFieldsRange);
+        validator.checkMoreThanZero(constructorName, record, referenceNotLowerZero);
     }
 
 }
 
-module.exports = [Protein, Organism];
+class GO extends Model {
+    getGOsForProtein(protein_id){
+        const go_id = this.db.search("protein_go", {"protein_entry_id": protein_id, "operator": "="});
+        const go = this.db.search("go_term", {"go_id":go_id, "operator": "="});
+        return go;
+    }
+}
+
+
+module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
+
+
+//const taxonomy = new Taxonomy(db);
+//console.dir(taxonomy.getSubtree(40674), { depth: null });
+
+//const testAnalytics = new WarehouseAnalytics(db);
+//console.dir(testAnalytics.getSubtreeWithProteinCounts(40674), { depth: null });
+//console.log(testAnalytics.getStats());
+
+//console.log(db.getCountWithCondition("protein", {"organism_taxon_id": 7029, "operator": "="}));
