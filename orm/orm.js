@@ -18,31 +18,68 @@ class WarehouseAnalytics{
         };
     }
 
-    #getSubtreeWithProteinCounts(taxon_id){
-        const taxon = this.db.search("taxonomy", {"taxon_id": taxon_id, "operator": "="});
-        if(!taxon){
+    //postorder: zunächst kids danach parents
+    #getSubtreeWithProteinCounts(taxon_id) {
+        const taxon = this.db.search("taxonomy", {
+            taxon_id,
+            operator: "="
+        });
+
+        if (!taxon) {
             return {};
         }
-        const children = this.db.searchMany("taxonomy", {"parent_taxon_id": taxon_id, "operator":"="});
-        
-        const proteinsCount = this.db.getCountWithCondition("protein", {
-                "organism_taxon_id":taxon_id,
-                "operator": "="
-            });
 
-        const proteinsCountSum  = children.reduce()
-        
-            
+        const children = this.db.searchMany("taxonomy", {
+            parent_taxon_id: taxon_id,
+            operator: "="
+        });
+
+        const ownProteinsCount = this.db.getCountWithCondition("protein", {
+            organism_taxon_id: taxon_id,
+            operator: "="
+        });
+
+        const childrenWithCounts = children.map(child =>
+            this.#getSubtreeWithProteinCounts(child.taxon_id)
+        );
+
+        const childrenProteinsCount = childrenWithCounts.reduce(
+            (sum, child) => sum + child.proteinsCount, 0
+        );
+
+        const proteinsCountSum =
+            ownProteinsCount + childrenProteinsCount;
+
         return {
             ...taxon,
             proteinsCount: proteinsCountSum,
-            children: children.map(child => this.getSubtreeWithProteinCounts(child.taxon_id))
+            children: childrenWithCounts
         };
     }
 
-    getDataSunburst(){
+    //preorder: zunächst parents danach kids
+    getDataSunburst() {
         const tree = this.#getSubtreeWithProteinCounts(2759);
 
+        const data = {
+            labels: [],
+            parents: [],
+            values: []
+        };
+
+        const flatten = (node, parent = "") => {
+            data.labels.push(node.scientific_name);
+            data.parents.push(parent);
+            data.values.push(node.proteinsCount);
+
+            for (const child of node.children) {
+                flatten(child, node.scientific_name);
+            }
+        };
+
+        flatten(tree);
+
+        return data;
     }
 }
 
@@ -167,8 +204,9 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //const taxonomy = new Taxonomy(db);
 //console.dir(taxonomy.getSubtree(40674), { depth: null });
 
-//const testAnalytics = new WarehouseAnalytics(db);
+const testAnalytics = new WarehouseAnalytics(db);
 //console.dir(testAnalytics.getSubtreeWithProteinCounts(40674), { depth: null });
 //console.log(testAnalytics.getStats());
 
+console.dir(testAnalytics.getDataSunburst());
 //console.log(db.getCountWithCondition("protein", {"organism_taxon_id": 7029, "operator": "="}));
