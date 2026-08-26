@@ -99,20 +99,54 @@ class DbHandler{
     }
 
     searchMany(model, search){
-        const fields = Object.keys(search);
-        const values = Object.values(search).map((x) => this.#checktype(x));
-        var filterStatement = "WHERE ";
+        const params = [];
 
-        for(var i = 0; i<fields.length; i++){
-            if((fields[i] != "operator")){
-                if(i>0){
-                filterStatement += " AND ";
-                }
-                filterStatement += (fields[i] + search.operator + values[i]);
+        var statement = `SELECT * FROM ${model} `;
+        
+        const q = search.query;
+        if(q){
+            const query = [];
+            for(const field of q.referenceFields){
+                params.push(`%${q.textSearch}%`);
+                query.push(`${field} LIKE ?`);
             }
+            statement += ` WHERE (${query.join(" OR ")}) `;
+            
         }
-        var sql = `SELECT * FROM ${model.toUpperCase()} ${filterStatement};`
-        return this.#loadDbMany(sql);
+
+        const f = search.filters;
+        
+        if(f){
+            const filters = [];
+            for(const [filter, body] of Object.entries(f)){
+                if(filter.includes("_range")){
+                    params.push(body.min);
+                    params.push(body.max);
+                    filters.push(`${filter} >= ? AND ${filter} <= ?`);
+                }else{
+                    params.push(body.value);
+                    filters.push(`${filter} ${body.operator} ?`);
+                }
+            }
+            if(!statement.includes("WHERE")){
+                statement += "WHERE";
+            }
+            statement += filters.join(" AND ");
+        }
+
+        const o = search.order;
+        if(o){
+            statement += `ORDER BY ${o.field} ${o.direction.toUpperCase()}`;
+        }
+
+        const p = search.pagination;
+        if(p){
+            params.push(p.limit);
+            params.push(p.offset);
+            statement += `LIMIT ? OFFSET ?`;
+        }
+
+        return this.#loadDbMany(statement);
     }
     
     //#-private
@@ -148,3 +182,58 @@ class DbHandler{
 }
 
 module.exports = DbHandler;
+
+/*
+const search = {
+    query: {
+        textSearch: "insulin",
+        referenceFields: ["protein_name", "function", "pathway", "domain", "protein_families", "keywords", "gene_names"]
+    },
+
+    filters: {
+        taxon_id: {
+            operator: "=",
+            value: 9606
+        },
+        reviewed: {
+            operator: "=",
+            value: true
+        },
+        length_range: {
+            min: 50,
+            max: 500
+        },
+        annotationScore: {
+            operator: "=",
+            value: 5
+        },
+        existence: {
+            operator: "=",
+            value: "Evidence at protein level"
+        },
+        mass_range: {
+            min: 10,
+            max: 100
+        },
+        go_type: {
+            operator: "=",
+            value: "GO:0005179"
+        }
+    },
+
+    order: {
+        field: "entry",
+        direction: "asc"
+    },
+
+    pagination: {
+        limit: 50,
+        offset: 0
+    }
+}
+
+
+const testSH = new DbHandler(path.join(__dirname, "../db/protein_warehouse.db"));
+console.log(testSH.searchManyNew("protein", search));
+
+*/
