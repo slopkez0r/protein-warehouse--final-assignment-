@@ -129,7 +129,7 @@ class DbHandler{
                 }
             }
             if(!statement.includes("WHERE")){
-                statement += "WHERE";
+                statement += "WHERE ";
             }
             statement += filters.join(" AND ");
         }
@@ -145,8 +145,9 @@ class DbHandler{
             params.push(p.offset);
             statement += `LIMIT ? OFFSET ?`;
         }
-
-        return this.#loadDbMany(statement);
+        console.log(params);
+        console.log(statement);
+        return this.#loadDbMany(statement, params);
     }
     
     //#-private
@@ -173,9 +174,9 @@ class DbHandler{
         }
     }
 
-    #loadDbMany(sql){
+    #loadDbMany(sql, params){
         const db = new Database(this.db_path, {readonly: true});
-        const result = db.prepare(sql).all();
+        const result = db.prepare(sql).all(...params);
         db.close();
         return result;
     }

@@ -30,8 +30,12 @@ class WarehouseAnalytics{
         }
 
         const children = this.db.searchMany("taxonomy", {
-            parent_taxon_id: taxon_id,
-            operator: "="
+            filters: {
+                parent_taxon_id:{
+                    operator: "=",
+                    value: taxon_id
+                }
+            }
         });
 
         const ownProteinsCount = this.db.getCountWithCondition("protein", {
@@ -140,7 +144,14 @@ class Taxonomy extends Model{
         if(!taxon){
             return {};
         }
-        const children = this.db.searchMany("taxonomy", {"parent_taxon_id": taxon_id, "operator":"="});
+        const children = this.db.searchMany("taxonomy", {
+            filters: {
+                parent_taxon_id:{
+                    operator: "=",
+                    value: taxon_id
+                }
+            }
+        });
         return {
             ...taxon,
             children: children.map(child => this.getSubtree(child.taxon_id))
@@ -204,9 +215,9 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //const taxonomy = new Taxonomy(db);
 //console.dir(taxonomy.getSubtree(40674), { depth: null });
 
-const testAnalytics = new WarehouseAnalytics(db);
+//const testAnalytics = new WarehouseAnalytics(db);
 //console.dir(testAnalytics.getSubtreeWithProteinCounts(40674), { depth: null });
 //console.log(testAnalytics.getStats());
 
-console.dir(testAnalytics.getDataSunburst());
+//console.dir(testAnalytics.getDataSunburst());
 //console.log(db.getCountWithCondition("protein", {"organism_taxon_id": 7029, "operator": "="}));
