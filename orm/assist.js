@@ -27,6 +27,12 @@ class Validator{
         }
     }
 
+   fieldIncludesCheck(field, pattern){
+        if(!field.includes(pattern)){
+            throw new ValidationError(`Field ${field} does not include pattern ${pattern}`);
+        }
+    }
+
     checkMoreThanZero(modelName, record, referenceFields){
         for(const field of referenceFields){
             if(record[field] <0){
@@ -52,11 +58,11 @@ class Validator{
         }
     }
 
-    existisCheck(modelName, record, referenceDict){
-        for(const [field, reference] of Object.entries(referenceDict)){
+    existisCheck(modelName, record, referenceFields){
+        for(const field of referenceFields){
             const value = record[field];
             const existingRecord = this.db.search(modelName, {
-                [field]:record[field],
+                [field]:value,
                 operator: "="
             });
             if(!existingRecord){
