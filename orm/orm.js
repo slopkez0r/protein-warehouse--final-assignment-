@@ -198,14 +198,66 @@ class Protein extends Model {
         validator.checkMoreThanZero(constructorName, record, referenceNotLowerZero);
     }
 
+    //Protein details view
+    getOrganism(entry_id){
+        const protein = this.db.search("protein", {
+            "entry_id": entry_id,
+            "operator": "="
+        });
+        if(!protein){
+            throw new Error("Protein with such id does not exist");
+        }
+        const organism = this.db.search("taxonomy", {
+            "taxon_id": protein.organism_taxon_id,
+            "operator": "="
+        });
+        return organism;
+    }
+
+    getGoTerms(entry_id){
+        const go_ids = this.db.searchMany("protein_go",{
+            filters:{
+                protein_entry_id:{
+                    operator: "=",
+                    value: entry_id
+                },
+            }
+        });
+
+        if(!go_ids){
+            throw new Error("there is no go id exiting for this protein");
+        }
+
+        const GOs = []; 
+        for(const id of go_ids){
+            GOs.push(this.db.search("go_term", {
+                "go_id": id.go_id,
+                "operator": "="
+            }));
+        }
+
+        return GOs;
+    }
+
+    getProteinDetails(entry_id){
+        const protein = this.db.search("protein", {
+            "entry_id":entry_id,
+            "operator": "="
+        });
+
+        if(!protein){
+            throw new Error(`Protein with id = ${entry_id} does not exist`);
+        }
+
+        return {
+            ...protein,
+            organism: this.getOrganism(entry_id),
+            go_terms: this.getGoTerms(entry_id)
+        };
+    }
 }
 
 class GO extends Model {
-    getGOsForProtein(protein_id){
-        const go_id = this.db.search("protein_go", {"protein_entry_id": protein_id, "operator": "="});
-        const go = this.db.search("go_term", {"go_id":go_id, "operator": "="});
-        return go;
-    }
 }
 
 
@@ -221,3 +273,10 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 
 //console.dir(testAnalytics.getDataSunburst());
 //console.log(db.getCountWithCondition("protein", {"organism_taxon_id": 7029, "operator": "="}));
+
+
+const protein = new Protein(db);
+//console.log(protein.getOrganism("C4WXC1"));
+//console.log(protein.getGoTerms("C4WXC1"));
+
+//console.log(protein.getProteinDetails("C4WXC1"));
