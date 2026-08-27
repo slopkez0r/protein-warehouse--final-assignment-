@@ -48,11 +48,21 @@ class DbHandler{
         return this.#loadDbMany(sql);
     }
 
-    deleteOne(model_name, id){
-        const sql = `DELETE FROM ${model_name.toUpperCase()} WHERE id = ${id};`;
-        const deletedobj = this.readOne(model_name, id);
+    deleteOne(model, search){
+        const fields = Object.keys(search);
+        const values = Object.values(search).map((x) => this.#checktype(x));
+        var filterStatement = "WHERE ";
+
+        for(var i = 0; i<fields.length; i++){
+            if((fields[i] != "operator")){
+                if(i>0){
+                filterStatement += " AND ";
+                }
+                filterStatement += (fields[i] + search.operator + values[i]);
+            }
+        }
+        var sql = `DELETE FROM ${model.toUpperCase()} ${filterStatement};`
         this.#persistDb(sql);
-        return deletedobj;
     }
 
     updateOne(model_name, record){
