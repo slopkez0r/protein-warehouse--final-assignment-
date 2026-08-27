@@ -155,8 +155,8 @@ class DbHandler{
             params.push(p.offset);
             statement += `LIMIT ? OFFSET ?`;
         }
-        console.log(params);
-        console.log(statement);
+        //console.log(params);
+        //console.log(statement);
         return this.#loadDbMany(statement, params);
     }
     
