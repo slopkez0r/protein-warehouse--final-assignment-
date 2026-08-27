@@ -293,7 +293,7 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //console.log(db.getCountWithCondition("protein", {"organism_taxon_id": 7029, "operator": "="}));
 
 
-const protein = new Protein(db);
+//const protein = new Protein(db);
 //console.log(protein.getOrganism("C4WXC1"));
 //console.log(protein.getGoTerms("C4WXC1"));
 
