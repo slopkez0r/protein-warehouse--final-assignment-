@@ -141,12 +141,12 @@ class DbHandler{
             if(!statement.includes("WHERE")){
                 statement += "WHERE ";
             }
-            statement += filters.join(" AND ");
+            statement += `AND ${filters.join(" AND ")}`;
         }
 
         const o = search.order;
         if(o){
-            statement += `ORDER BY ${o.field} ${o.direction.toUpperCase()}`;
+            statement += `ORDER BY ${o.field} ${o.direction.toUpperCase()} `;
         }
 
         const p = search.pagination;
