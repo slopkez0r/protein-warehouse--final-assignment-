@@ -104,8 +104,8 @@ class WarehouseAnalytics{
             return 0;
         }
 
-        const normalizedNgram = ngram.toLowerCase();
-        const normalizedField = field.toLowerCase();
+        const normalizedNgram = String(ngram).toLowerCase();
+        const normalizedField = String(field).toLowerCase();
 
         if (!normalizedField.includes(normalizedNgram)) {
             return 0;
@@ -116,50 +116,40 @@ class WarehouseAnalytics{
         return fieldMatchScore;
     }
 
-    globalSearch(query, filters = undefined){
+    #findBestCandidate(model, query, referenceFields, orderField, treshold = 0){
         const ngrams = this.#generateNgrams(query);
-
         const candidates = [];
 
         for(const ngram of ngrams){
-            const matches = this.db.searchMany("taxonomy", {
+            const matches = this.db.searchMany(model, {
                 query:{
                     textSearch: ngram,
-                    referenceFields: ["scientific_name", "common_name"]
+                    referenceFields: referenceFields
                 },
-                order: {
-                    field: "LENGTH(scientific_name)",
+                order:{
+                    field: `LENGTH(${orderField})`,
                     direction: "desc"
                 }
             });
-
             for(const match of matches){
+                const scores = [];
                 
-                const scoreScientificName = this.#matchScore(
-                    ngram,
-                    match.scientific_name
-                );
 
-                const scoreCommonName = this.#matchScore(
-                    ngram,
-                    match.common_name
-                );
+                const candidate = {};
 
-                const score = Math.max(
-                    scoreScientificName,
-                    scoreCommonName
-                );
+                for(const field of referenceFields){
+                    scores.push(this.#matchScore(ngram, match[field]));
+                    candidate[field] = match[field];
+                }
 
-                candidates.push({
-                    taxon_id: match.taxon_id,
-                    taxon_scientific_name: match.scientific_name,
-                    taxon_common_name: match.common_name,
-                    matchedNgram: ngram,
-                    score: score
-                });
+                candidate.score = Math.max(...scores);
+                candidate.matchedNgram = ngram;
+
+                candidates.push(candidate);
+
+
             }
         }
-
         candidates.sort((a, b) => {
             if (b.score !== a.score) {
                 return b.score - a.score;
@@ -168,23 +158,71 @@ class WarehouseAnalytics{
             return b.matchedNgram.length - a.matchedNgram.length;
         });
 
-        const bestCandidate = candidates[0];
+        if (candidates[0]?.score >= treshold) {
+            return candidates[0];
+        }
+        return undefined;
+    }
 
-        const textSearch = query.replace(bestCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); //regex für entfernung der leerzeichen
+    globalSearch(query, filters = {} ){
+        
+        let remainingQuery = query;
+
+        const bestTaxonomyCandidate = this.#findBestCandidate("taxonomy",
+                                        remainingQuery,
+                                        ["scientific_name","common_name", "taxon_id"],
+                                        "scientific_name"
+                                        );
+        
+        //go to implement
+        if(bestTaxonomyCandidate){
+            remainingQuery = remainingQuery.replace(bestTaxonomyCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); //regex für entfernung der leerzeichen
+        }
+        
+        const bestGOCandidate = this.#findBestCandidate("go_term",
+                                                        remainingQuery,
+                                                        ["go_id", "name"],
+                                                        "name"
+                                                        );
+        
+        if(bestGOCandidate){
+            remainingQuery = remainigQuery.replace(bestGOCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); 
+        }
+        
         const proteinSearch = this.db.searchMany("protein", {
             query: {
-                textSearch: textSearch,
+                textSearch: remainingQuery,
                 referenceFields: ["protein_names", "entry_name", "function", "pathway", "domain", "protein_families", "keywords", "gene_names"]
             },
             filters: {
                 ...filters,
-                organism_taxon_id: {
-                operator : "=",
-                    value: bestCandidate.taxon_id
-                }
+                ...(bestTaxonomyCandidate ? { //spread vom nötigen Objekt
+                    organism_taxon_id: {
+                    operator : "=",
+                        value: bestTaxonomyCandidate.taxon_id
+                    }
+                }:{})
             }
         });
 
+        if (bestGOCandidate){
+            const proteinGoMatches = this.db.searchMany("protein_go", {
+                filters: {
+                    go_id: {
+                        operator: "=",
+                        value: bestGOCandidate.go_id
+                    }
+                }
+            });
+
+            const goProteinIds = new Set(
+                proteinGoMatches.map(row => row.protein_entry_id)
+            );
+
+            return proteinSearch.filter(protein =>
+                goProteinIds.has(protein.entry_id)
+            );
+        }
         return proteinSearch;
     }
 }
@@ -387,8 +425,8 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //const taxonomy = new Taxonomy(db);
 //console.dir(taxonomy.getSubtree(40674), { depth: null });
 
-const testAnalytics = new WarehouseAnalytics(db);
-console.log(testAnalytics.globalSearch("acyrthosiphon pisum anamorsin"));
+//const testAnalytics = new WarehouseAnalytics(db);
+//console.log(testAnalytics.globalSearch("7029 anamorsin"));
 
 //console.dir(testAnalytics.getSubtreeWithProteinCounts(40674), { depth: null });
 //console.log(testAnalytics.getStats());
