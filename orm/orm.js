@@ -85,6 +85,108 @@ class WarehouseAnalytics{
 
         return data;
     }
+
+
+    #generateNgrams(query){
+        var tokens = query.split(" ");
+        var ngrams = [];
+
+        for(var x = 0; x<tokens.length; x++){
+            for(var y = x+1; y<=tokens.length; y++){
+                ngrams.push(tokens.slice(x, y).join(" "));
+            }
+        }
+        return ngrams;
+    }
+
+    #matchScore(ngram, field){
+        if (!field) {
+            return 0;
+        }
+
+        const normalizedNgram = ngram.toLowerCase();
+        const normalizedField = field.toLowerCase();
+
+        if (!normalizedField.includes(normalizedNgram)) {
+            return 0;
+        }
+
+        const fieldMatchScore = normalizedNgram.length / normalizedField.length;
+
+        return fieldMatchScore;
+    }
+
+    globalSearch(query, filters = undefined){
+        const ngrams = this.#generateNgrams(query);
+
+        const candidates = [];
+
+        for(const ngram of ngrams){
+            const matches = this.db.searchMany("taxonomy", {
+                query:{
+                    textSearch: ngram,
+                    referenceFields: ["scientific_name", "common_name"]
+                },
+                order: {
+                    field: "LENGTH(scientific_name)",
+                    direction: "desc"
+                }
+            });
+
+            for(const match of matches){
+                
+                const scoreScientificName = this.#matchScore(
+                    ngram,
+                    match.scientific_name
+                );
+
+                const scoreCommonName = this.#matchScore(
+                    ngram,
+                    match.common_name
+                );
+
+                const score = Math.max(
+                    scoreScientificName,
+                    scoreCommonName
+                );
+
+                candidates.push({
+                    taxon_id: match.taxon_id,
+                    taxon_scientific_name: match.scientific_name,
+                    taxon_common_name: match.common_name,
+                    matchedNgram: ngram,
+                    score: score
+                });
+            }
+        }
+
+        candidates.sort((a, b) => {
+            if (b.score !== a.score) {
+                return b.score - a.score;
+            }
+
+            return b.matchedNgram.length - a.matchedNgram.length;
+        });
+
+        const bestCandidate = candidates[0];
+
+        const textSearch = query.replace(bestCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); //regex für entfernung der leerzeichen
+        const proteinSearch = this.db.searchMany("protein", {
+            query: {
+                textSearch: textSearch,
+                referenceFields: ["protein_names", "entry_name", "function", "pathway", "domain", "protein_families", "keywords", "gene_names"]
+            },
+            filters: {
+                ...filters,
+                organism_taxon_id: {
+                operator : "=",
+                    value: bestCandidate.taxon_id
+                }
+            }
+        });
+
+        return proteinSearch;
+    }
 }
 
 class Model{
@@ -285,7 +387,9 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //const taxonomy = new Taxonomy(db);
 //console.dir(taxonomy.getSubtree(40674), { depth: null });
 
-//const testAnalytics = new WarehouseAnalytics(db);
+const testAnalytics = new WarehouseAnalytics(db);
+console.log(testAnalytics.globalSearch("acyrthosiphon pisum anamorsin"));
+
 //console.dir(testAnalytics.getSubtreeWithProteinCounts(40674), { depth: null });
 //console.log(testAnalytics.getStats());
 
