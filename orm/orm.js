@@ -255,11 +255,29 @@ class Protein extends Model {
             go_terms: this.getGoTerms(entry_id)
         };
     }
+
+    //GO Manipulations
+    addGOterm(entry, goID){
+        validator.existisCheck("go_term", goID, ["go_term"]);
+        this.db.createOne("protein_go", {
+            protein_entry_id: entry,
+            go_id: goID
+        });
+    }
+
+    removeGOterm(entry, goID){
+        validator.existisCheck("go_term", goID, ["go_term"]);
+        this.db.deleteOne("protein_go", {
+            "protein_entry_id": entry,
+            "go_id": goID,
+            "operator": ""
+        });
+    }
 }
 
-class GO extends Model {
-}
 
+class GO extends Model{
+}
 
 module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 
