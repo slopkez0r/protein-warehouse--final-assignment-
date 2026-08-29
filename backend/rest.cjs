@@ -1,14 +1,16 @@
-const [Protein, Organism] = require("../orm/orm");
-const dbHandler = require("../orm/shandler");
+const [WarehouseAnalytics, Protein, Organism, Taxonomy, GO] = require("./orm/orm");
+const dbHandler = require("./orm/shandler");
 const path = require("path");
 const express = require("express");
-const [StringNormalizer] = require("../orm/assist");
 
 //INSTANCES
 const app = express();
-const db = new dbHandler(path.join(__dirname, "../db/protein_warehouse.db"));
+const db = new dbHandler(path.join(__dirname, "./db/protein_warehouse.db"));
 const organism = new Organism(db);
 const protein = new Protein(db);
+const analytics = new WarehouseAnalytics(db);
+const taxonomy = new Taxonomy(db);
+const go = new GO(db);
 
 
 //PARAMS
@@ -26,6 +28,14 @@ app.post('/create/:modelname', (req, res, next) => {
 });
 
 //GET
+app.get('/main/leadingContent', (req, res, next) =>{
+    const sunburstData = analytics.getDataSunburst();
+    const stats = analytics.getStats();
+    res.status(200).json({
+        sunburstData: sunburstData,
+        stats: stats
+    });
+});
 
 //all
 app.get('/readMany/:modelname', (req, res, next) => {
@@ -36,11 +46,6 @@ app.get('/readMany/:modelname', (req, res, next) => {
 
 });
 
-app.get('/count/:modelname', (req, res, next) => {
-    const modelName = path.normalize(req.params.modelname);
-    const modelObj = modelName=="Organism" ? organism:protein;
-    res.status(200).json(modelObj.getCount());
-});
 
 //ERROR Middleware
 app.use((err, req, res, next) => {
