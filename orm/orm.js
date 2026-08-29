@@ -1,5 +1,5 @@
 const DbHandler = require("./shandler");
-const [Validator, StringNormalizer] = require("./assist");
+const [Validator] = require("./assist");
 const path = require("path");
 const db = new DbHandler(path.join(__dirname, "../db/protein_warehouse.db"));
 const validator = new Validator(db);
@@ -425,8 +425,10 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //const taxonomy = new Taxonomy(db);
 //console.dir(taxonomy.getSubtree(40674), { depth: null });
 
-//const testAnalytics = new WarehouseAnalytics(db);
+const testAnalytics = new WarehouseAnalytics(db);
 //console.log(testAnalytics.globalSearch("7029 anamorsin"));
+
+testAnalytics.getDataSunburst();
 
 //console.dir(testAnalytics.getSubtreeWithProteinCounts(40674), { depth: null });
 //console.log(testAnalytics.getStats());
