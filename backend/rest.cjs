@@ -17,18 +17,8 @@ const go = new GO(db);
 app.use(express.json());
 const port = 3000;
 
-//CREATE
-app.post('/create/:modelname', (req, res, next) => {
-    const modelName = StringNormalizer.normalize(req.params.modelname);
-    const body = req.body;
-    const modelObj = modelName=="Organism" ? organism:protein;
-    modelObj.createOne(body);
-
-    res.status(200).json(body);
-});
-
 //GET
-app.get('/main/leadingContent', (req, res, next) =>{
+app.get('/leadingContent', (req, res, next) =>{
     const sunburstData = analytics.getDataSunburst();
     const stats = analytics.getStats();
     res.status(200).json({
@@ -37,15 +27,15 @@ app.get('/main/leadingContent', (req, res, next) =>{
     });
 });
 
-//all
-app.get('/readMany/:modelname', (req, res, next) => {
-    const modelName = normalize(req.params.modelname);
-    const modelObj = getCorrectModelObject(models, modelName);
-    const found = modelObj.readAll();
-    res.status(200).json(found);
+app.get('/getFiltersRange', (req, res, next) =>{
+    const lengthRange = protein.getLengthRange();
+    const massRange = protein.getMassRange();
 
+    res.status(200).json({
+        lengthRange: lengthRange,
+        massRange: massRange
+    });
 });
-
 
 //ERROR Middleware
 app.use((err, req, res, next) => {
