@@ -413,6 +413,17 @@ class Protein extends Model {
             "operator": ""
         });
     }
+
+    getLengthRange(){
+        return {
+            max: this.db.getMax("protein", "length"),
+            min: this.db.getMin("protein", "length")
+        };
+    }
+
+    getMassRange(){
+
+    }
 }
 
 
@@ -442,3 +453,7 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //console.log(protein.getGoTerms("C4WXC1"));
 
 //console.log(protein.getProteinDetails("C4WXC1"));
+
+
+const protein = new Protein(db);
+console.log(protein.getLengthRange());
