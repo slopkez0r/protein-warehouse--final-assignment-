@@ -47,9 +47,10 @@ export const RatingFilter = ({label, value, onChange}) => {
     return (
         <Stack gap = "xs">
             <label>{label}</label>
-            <RangeSlider
+            <Rating
                 value = {value}
                 onChange = {onChange}
+                count={5}
             />
         </Stack>
     );

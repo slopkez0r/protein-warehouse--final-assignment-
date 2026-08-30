@@ -1,5 +1,6 @@
 import { Grid, Input, Group, Stack, Button } from "@mantine/core";
-import FilterField from "./FilterField";
+import {useEffect, useState} from "react";
+import {TextFilter, SelectFilter, RangeFilter, RatingFilter} from "./FilterField";
 
 const filterDefinitions = [
     {
@@ -27,22 +28,22 @@ const filterDefinitions = [
         key: "length",
         label: "Protein Length",
         type: "RangeFilter",
-        databaseRangeEndpoint: "api/getFiltersRange"
+        rangeKey: "lengthRange"
     },
     {
         key: "mass",
         label: "Protein mass",
         type: "RangeFilter",
-        databaseRangeEndpoint: ""
+        rangeKey: "massRange"
     },
     {
         key: "annotationScore",
         label: "Annotation Score",
-        type: "rating "
+        type: "RatingFilter"
     }
 ];
 
-const AdvancedFilters = ({ filters, setFilters, onApply }) => {
+const AdvancedFilters = ({filterRanges, filters, setFilters, onApply }) => {
 
     const handleChange = (field, value) => {
         setFilters(prevFilters => ({
@@ -54,14 +55,71 @@ const AdvancedFilters = ({ filters, setFilters, onApply }) => {
     const handleClear = () => {
         setFilters({
             organism: "",
-            reviewed: "",
-            proteinExistence: "",
-            lengthMin: "",
-            lengthMax: "",
-            massMin: "",
-            massMax: "",
-            annotationScore: ""
+            reviewed: null,
+            proteinExistence: null,
+            length: [0, 10000],
+            mass: [0, 10000],
+            annotationScore: 0
         });
+    };
+
+    const renderFilter = (filter) => {
+    switch (filter.type) {
+        case "TextFilter":
+            return (
+                <TextFilter
+                    label={filter.label}
+                    placeholder={filter.placeholder}
+                    value = {filters[filter.key]}
+                    onChange={(value) =>
+                            handleChange(filter.key, value)
+                    }
+                />
+            );
+
+        case "SelectFilter":
+            return (
+                <SelectFilter
+                    label={filter.label}
+                    data={filter.values}
+                    value = {filters[filter.key]}
+                    onChange={(value) =>
+                        handleChange(filter.key, value)
+                    }
+                />
+            );
+
+        case "RangeFilter":
+            const range = filterRanges?.[filter.rangeKey];
+            if(!range){
+                return null;
+            }
+            return (
+                <RangeFilter
+                    label={filter.label}
+                    min = {range.min}
+                    max = {range.max}
+                    value = {filters[filter.key]}
+                    onChange={(value) =>
+                        handleChange(filter.key, value)
+                    }
+                />
+            );
+
+        case "RatingFilter":
+            return (
+                <RatingFilter
+                    label={filter.label}
+                    value = {filters[filter.key]}
+                    onChange={(value) =>
+                        handleChange(filter.key, value)
+                    }
+                />
+            );
+
+        default:
+            return null;
+        }
     };
 
     return (
@@ -69,14 +127,7 @@ const AdvancedFilters = ({ filters, setFilters, onApply }) => {
             <Grid>
                 {filterDefinitions.map(filter => (
                     <Grid.Col span={4} key={filter.key}>
-                        <FilterField
-                            name={filter.label}
-                            placeholder={filter.placeholder}
-                            value={filters[filter.key]}
-                            onChange={(value) =>
-                                handleChange(filter.key, value)
-                            }
-                        />
+                        {renderFilter(filter)}
                     </Grid.Col>
                 ))}
             </Grid>

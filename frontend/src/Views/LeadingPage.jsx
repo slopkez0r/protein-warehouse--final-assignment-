@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import {Group, Button, Input} from "@mantine/core";
 import AdvancedFilters from "../components/advancedFilters";
+import { RangeFilter } from "../components/FilterField";
 
 const LeadingPage = () => {
+    //define states
+
     const [leadingContent, setLeadingContent] = useState(null);
+
+    const [filterRanges, setFilterRanges] = useState(null);
 
     const [query, setQuery] = useState("");
 
@@ -11,22 +16,44 @@ const LeadingPage = () => {
 
     const [filters, setFilters] = useState({
         organism: "",
-        reviewed: "",
-        proteinExistence: "",
-        lengthMin: "",
-        lengthMax: "",
-        massMin: "",
-        massMax: "",
-        annotationScore: ""
+        reviewed: null,
+        proteinExistence: null,
+        length:null,
+        mass:null,
+        annotationScore: 0
     });
 
+    //inital rendering
     useEffect(() => {
+        
         const loadData = async () => {
             const data = await getLeadingContent();
             setLeadingContent(data);
         };
 
-        loadData();
+        const loadRanges = async () => {
+            const response = await fetch("/api/getFiltersRange");
+            if(!response.ok){
+                throw new Error("Failed to load filter ranges");
+            }
+
+            const data = await response.json();
+            setFilterRanges(data);
+            setFilters(prev => ({
+                ...prev,
+                length: [
+                    data.lengthRange.min,
+                    data.lengthRange.max
+                ],
+                mass: [
+                    data.massRange.min,
+                    data.massRange.max
+                ]
+            }));
+        };
+
+        loadData()
+        loadRanges();
     }, []);
 
     const handleSearch = () => {
@@ -60,6 +87,7 @@ const LeadingPage = () => {
             </Group>
 
             {filtersAreVisible && <AdvancedFilters
+                filterRanges = {filterRanges}
                 filters={filters}
                 setFilters={setFilters}
                 onApply={handleSearch}

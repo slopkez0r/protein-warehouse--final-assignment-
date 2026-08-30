@@ -18,7 +18,7 @@ app.use(express.json());
 const port = 3000;
 
 //GET
-app.get('/leadingContent', (req, res, next) =>{
+app.get('/api/leadingContent', (req, res, next) =>{
     const sunburstData = analytics.getDataSunburst();
     const stats = analytics.getStats();
     res.status(200).json({
@@ -27,7 +27,7 @@ app.get('/leadingContent', (req, res, next) =>{
     });
 });
 
-app.get('/getFiltersRange', (req, res, next) =>{
+app.get('/api/getFiltersRange', (req, res, next) =>{
     const lengthRange = protein.getLengthRange();
     const massRange = protein.getMassRange();
 
