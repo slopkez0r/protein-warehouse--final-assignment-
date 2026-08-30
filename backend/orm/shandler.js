@@ -8,6 +8,16 @@ class DbHandler{
         this.db_path = db_path
     }
 
+    getMax(model_name, col_name){
+        const sql = `SELECT MAX(${col_name}) FROM ${model_name}`;
+        return this.#loadDb(sql)["MAX(length)"];
+    }
+
+    getMin(model_name, col_name){
+        const sql = `SELECT MIN(${col_name}) FROM ${model_name}`;
+        return this.#loadDb(sql)["MIN(length)"];
+    }
+
     getCount(model_name){
         const sql = `SELECT COUNT(*) FROM ${model_name};`;
         return this.#loadDb(sql)["COUNT(*)"];
