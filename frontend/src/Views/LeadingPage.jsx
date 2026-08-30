@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import {Group, Button, Input} from "@mantine/core";
+import {Group, Button, Input, Card} from "@mantine/core";
 import AdvancedFilters from "../components/advancedFilters";
-import { RangeFilter } from "../components/FilterField";
+
+import { StatCard } from "../components/cards";
 
 const LeadingPage = () => {
     //define states
@@ -101,9 +102,16 @@ const LeadingPage = () => {
                 </Group>
             </Button>
 
-            <pre>
-                {JSON.stringify(leadingContent?.stats, null, 2)}
-            </pre>
+            <Group>
+                {Object.entries(leadingContent?.stats ?? {}).map(([key, value]) => (
+                    <StatCard 
+                        key = {key}
+                        label = {key}
+                        startValue={0}
+                        targetValue = {value}
+                    />
+                ))}
+            </Group>
         </div>
     );
 };
