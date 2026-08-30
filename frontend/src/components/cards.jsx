@@ -26,8 +26,6 @@ export const StatCard = ({label, targetValue}) => {
     );
 };
 
-//переделать
-
 /*
 LeadingPage
     │

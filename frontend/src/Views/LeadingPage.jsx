@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {Group, Button, Input, Card} from "@mantine/core";
 import AdvancedFilters from "../components/advancedFilters";
+import { SunburstChart } from "../components/sunburst";
 
 import { StatCard } from "../components/cards";
 
@@ -112,6 +113,13 @@ const LeadingPage = () => {
                     />
                 ))}
             </Group>
+
+            <SunburstChart
+                ids = {leadingContent?.sunburstData?.ids ?? {}}
+                labels = {leadingContent?.sunburstData?.labels ?? {}}
+                parents = {leadingContent?.sunburstData?.parents ?? {}}
+                values = {leadingContent?.sunburstData?.values ?? {}}
+            />
         </div>
     );
 };

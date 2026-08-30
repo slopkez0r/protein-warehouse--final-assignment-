@@ -68,16 +68,18 @@ class WarehouseAnalytics{
         const data = {
             labels: [],
             parents: [],
-            values: []
+            values: [],
+            ids: []
         };
 
         const flatten = (node, parent = "") => {
+            data.ids.push(node.taxon_id);
             data.labels.push(node.scientific_name);
             data.parents.push(parent);
             data.values.push(node.proteinsCount);
 
             for (const child of node.children) {
-                flatten(child, node.scientific_name);
+                flatten(child, node.taxon_id);
             }
         };
 
