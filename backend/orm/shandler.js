@@ -10,12 +10,12 @@ class DbHandler{
 
     getMax(model_name, col_name){
         const sql = `SELECT MAX(${col_name}) FROM ${model_name}`;
-        return this.#loadDb(sql)["MAX(length)"];
+        return this.#loadDb(sql)[`MAX(${col_name})`];
     }
 
     getMin(model_name, col_name){
         const sql = `SELECT MIN(${col_name}) FROM ${model_name}`;
-        return this.#loadDb(sql)["MIN(length)"];
+        return this.#loadDb(sql)[`MIN(${col_name})`];
     }
 
     getCount(model_name){
