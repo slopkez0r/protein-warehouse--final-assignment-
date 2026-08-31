@@ -8,6 +8,16 @@ class DbHandler{
         this.db_path = db_path
     }
 
+    getColumns(model_name){
+        const sql = `PRAGMA table_info(${model_name});`;
+        return this.#loadDbMany(sql, []).map(col => ({
+            name: col.name,
+            type: col.type,
+            notNull: !!col.notnull,
+            primaryKey: !!col.pk
+        }));
+    }
+
     getMax(model_name, col_name){
         const sql = `SELECT MAX(${col_name}) FROM ${model_name}`;
         return this.#loadDb(sql)[`MAX(${col_name})`];
@@ -189,8 +199,8 @@ class DbHandler{
             params.push(p.offset);
             statement += `LIMIT ? OFFSET ?`;
         }
-        //console.log(params);
-        //console.log(statement);
+        console.log(params);
+        console.log(statement);
         return this.#loadDbMany(statement, params);
     }
     
@@ -214,7 +224,8 @@ class DbHandler{
             case "number": return value;
             case "string": return String("'" + value + "'");
             case "boolean": return value == true ? 1 : 0;
-            case "object": return null;
+            case "object": return "NULL";
+            case "undefined": return "NULL";
         }
     }
 

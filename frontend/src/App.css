@@ -334,6 +334,14 @@ input {
   font-weight: 600;
 }
 
+.section-label {
+  color: rgba(214, 225, 236, 0.85);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
 .dark-input,
 .dark-select-input {
   min-height: 42px !important;
@@ -366,6 +374,23 @@ input {
 
 .dark-range-track {
   background: rgba(153, 170, 197, 0.18) !important;
+}
+
+.dark-checkbox-input {
+  background: rgba(7, 19, 27, 0.9) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.dark-checkbox-input:checked {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+}
+
+.dark-input[aria-invalid="true"],
+.dark-select-input[aria-invalid="true"],
+.dark-checkbox-input[aria-invalid="true"] {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
 }
 
 .dark-range-bar {

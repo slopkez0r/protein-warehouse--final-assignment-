@@ -55,7 +55,6 @@ const ModelTable = ({
             </Group>
 
             <Table
-                highlightOnHover
                 withTableBorder
                 horizontalSpacing="sm"
                 verticalSpacing="sm"

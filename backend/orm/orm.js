@@ -1,5 +1,5 @@
 const DbHandler = require("./shandler");
-const [Validator] = require("./assist");
+const [, Validator] = require("./assist");
 const path = require("path");
 const db = new DbHandler(path.join(__dirname, "../db/protein_warehouse.db"));
 const validator = new Validator(db);
@@ -23,6 +23,10 @@ class Model{
 
     countMany(){
         return this.db.countMany(this.constructor.name.toLowerCase());
+    }
+
+    getColumns(){
+        return this.db.getColumns(this.constructor.name.toLowerCase());
     }
 }
 
@@ -104,30 +108,33 @@ class Taxonomy extends Model{
 
 class Protein extends Model {
     createOne(data){
+        const upperOrNull = (value) => value ? String(value).toUpperCase() : null;
+        const prefixed = (value, prefix) => {
+            if(!value){
+                return null;
+            }
+            const upper = String(value).toUpperCase();
+            return upper.includes(prefix) ? upper : `${prefix} ${upper}`;
+        };
+
         const record = {
             ...data,
             entry_id: data.entry_id.toUpperCase(),
             entry_name: data.entry_name.toUpperCase(),
-            gene_names: data.gene_name.toUpperCase(),
-            catalytic_activity: 
-                data.catalytic_activity.includes("CATALYTIC ACTIVITY:") ? data.catalytic_activity.toUpperCase() : `CATALYTIC ACTIVITY: ${data.catalytic_activity.toUpperCase()}`,
-            function: 
-                data.function.includes("FUNCTION:") ? data.function.toUpperCase() : `FUNCTION: ${data.function}`,
-            pathway:
-                data.pathway.includes("PATHWAY:") ? data.pathway.toUpperCase() : `PATHWAY: ${data.pathway}`,
-            subunit:
-                data.pathway.includes("SUBUNIT:") ? data.subunit.toUpperCase() : `SUBUNIT: ${data.subunit}`,
-            subcellular_location: data.subcellular_location.toUpperCase(),
-            domain:
-                data.domain.includes("DOMAIN:") ? data.domain.toUpperCase() : `DOMAIN: ${data.domain.toUpperCase()}`,
-            similarity:
-                data.similarity.includes("SIMILARITY:") ? data.similarity.toUpperCase() : `SIMILARITY: ${data.similarity}`,
+            gene_names: upperOrNull(data.gene_names),
+            catalytic_activity: prefixed(data.catalytic_activity, "CATALYTIC ACTIVITY:"),
+            function: prefixed(data.function, "FUNCTION:"),
+            pathway: prefixed(data.pathway, "PATHWAY:"),
+            subunit_structure: prefixed(data.subunit_structure, "SUBUNIT:"),
+            subcellular_location: upperOrNull(data.subcellular_location),
+            domain: prefixed(data.domain, "DOMAIN:"),
+            sequence_similarities: prefixed(data.sequence_similarities, "SIMILARITY:"),
             sequence: data.sequence.toUpperCase(),
         }
         this.validateRecord("protein", record);
-        validator.existisCheck("go_term", data.go, ["go_term"]);
+        //validator.existisCheck("go_term", data.go, ["go_term"]); // GO term assignment not implemented, see report
         this.db.createOne("protein", record);
-        this.db.createOne("protein_go", record);
+        //this.db.createOne("protein_go", record); // GO term assignment not implemented, see report
     }
 
     validateRecord(constructorName, record){
@@ -476,6 +483,7 @@ class WarehouseAnalytics{
             query: {
                 textSearch: remainingQuery,
                 referenceFields: [
+                    "entry_id",
                     "protein_names",
                     "entry_name",
                     "function",

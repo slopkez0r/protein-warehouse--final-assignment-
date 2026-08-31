@@ -90,6 +90,16 @@ app.get('/api/getProteinDetails/:id', (req, res, next) => {
     res.status(200).json(result);
 });
 
+app.get('/api/getProteinColumns', (req, res, next) => {
+    const columns = protein.getColumns();
+    res.status(200).json(columns);
+});
+
+app.post('/api/createProtein', (req, res, next) => {
+    protein.createOne(req.body);
+    res.status(200).json({ success: true });
+});
+
 /*
 // 1. Init: загружаем дерево
 GET /api/getTaxonomyFor/2759
