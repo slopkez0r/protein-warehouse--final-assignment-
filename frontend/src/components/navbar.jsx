@@ -2,8 +2,8 @@ import { NavLink } from "react-router-dom";
 
 const navItems = [
     { label: "Proteins", to: "/proteins" },
-    { label: "Organisms", to: "/organisms" },
-    { label: "Upload FASTA", to: "/upload" }
+    { label: "Taxonomy", to: "/taxonomy" },
+    { label: "Add Protein", to: "/upload" }
 ];
 
 const Navbar = () => {

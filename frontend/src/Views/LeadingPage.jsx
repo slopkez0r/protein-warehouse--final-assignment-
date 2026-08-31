@@ -3,6 +3,7 @@ import AdvancedFilters from "../components/advancedFilters";
 import { SunburstChart } from "../components/sunburst";
 import { StatCard } from "../components/cards";
 import {useNavigate} from "react-router-dom";
+import { IconFilter } from "@tabler/icons-react";
 
 const LeadingPage = () => {
     const navigate = useNavigate();
@@ -90,6 +91,7 @@ const LeadingPage = () => {
                     className="filters-toggle"
                     onClick={() => setFiltersAreVisible(!filtersAreVisible)}
                 >
+                    <IconFilter size={14} />
                     {filtersAreVisible ? "Hide Advanced Filters" : "Advanced Filters"}
                 </button>
             </div>

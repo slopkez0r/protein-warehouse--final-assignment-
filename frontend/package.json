@@ -13,6 +13,7 @@
     "@mantine/core": "^9.5.2",
     "@mantine/dropzone": "^9.5.2",
     "@mantine/hooks": "^9.5.2",
+    "@mantine/notifications": "^9.5.2",
     "@tabler/icons-react": "^3.46.0",
     "plotly.js": "^4.0.0",
     "react": "^19.2.8",

@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import { Box, Stack, TextInput, Textarea, NumberInput, Checkbox, Select, Rating, Text, Button, Divider, Loader } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 
 //known field -> ui hint exceptions anything else falls back to text
 const uiTypeExceptions = {
@@ -82,6 +83,12 @@ const UploadPage = () => {
             await createEntry(formValues);
             setFormValues({});
             setErrors({});
+            notifications.show({
+                title: "Entry Created",
+                message: "Protein entry was successfully created.",
+                color: "teal",
+                autoClose: 3000
+            });
         } catch (error) {
             console.error("Failed to create protein:", error);
         }

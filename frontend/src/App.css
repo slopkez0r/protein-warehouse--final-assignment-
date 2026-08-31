@@ -423,12 +423,16 @@ input {
 }
 
 .filters-trigger-wrap {
+  max-width: 980px;
+  margin: 18px auto 0;
   display: flex;
-  justify-content: center;
-  margin-top: 18px;
+  justify-content: flex-start;
 }
 
 .filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: transparent;
   border: 0;
   color: rgba(216, 228, 240, 0.8);
@@ -518,10 +522,10 @@ input {
 }
 
 .chart-title {
-  color: rgba(207, 218, 232, 0.72);
-  letter-spacing: 0.18em;
-  font-size: 0.68rem;
-  font-weight: 600;
+  color: rgba(214, 225, 236, 0.85);
+  letter-spacing: 0.1em;
+  font-size: 1.05rem;
+  font-weight: 700;
   text-transform: uppercase;
 }
 

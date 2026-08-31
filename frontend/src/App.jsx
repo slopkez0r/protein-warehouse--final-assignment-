@@ -3,6 +3,7 @@ import LeadingPage from "./Views/LeadingPage";
 import ProteinsPage from "./Views/ProteinsPage";
 import ProteinDetails from "./Views/ProteinDetails";
 import UploadPage from "./Views/UploadPage";
+import TaxonomyPage from "./Views/TaxonomyPage";
 import './App.css'
 import NavBar from "./components/navbar";
 
@@ -19,6 +20,7 @@ function App() {
                     <Route path="/proteins" element={<ProteinsPage />} />
                     <Route path="/protein-details" element={<ProteinDetails />} />
                     <Route path="/upload" element={<UploadPage />} />
+                    <Route path="/taxonomy" element={<TaxonomyPage />} />
                 </Routes>
             </BrowserRouter>
         </div>
