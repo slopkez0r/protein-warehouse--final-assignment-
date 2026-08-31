@@ -78,6 +78,27 @@ class Taxonomy extends Model{
             children: children.map(child => this.getSubtree(child.taxon_id))
         };
     }
+
+    getProteinsForTaxon(taxon_id, selectedColumns = [
+            "entry_id",
+            "entry_name",
+            "organism_taxon_id",
+            "length",
+            "mass",
+            "reviewed",
+            "annotation_score"
+        ]) {
+            const proteins = this.db.searchMany("protein", {
+                filters: {
+                    organism_taxon_id: {
+                        operator: "=",
+                        value: taxon_id
+                    }
+                }
+            }, selectedColumns);
+            
+            return proteins || [];
+    }
 }
 
 class Protein extends Model {

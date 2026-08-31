@@ -66,6 +66,32 @@ app.post("/api/searchProteins", (req, res, next) => {
     res.status(200).json(result);
 });
 
+app.post("/api/getTaxonomyFor/:taxon_id", (req, res, next) =>{
+    const subtree = taxonomy.getSubtree(req.params.taxon_id);
+    res.status(200).json(subtree);
+});
+
+app.get('/api/getProteinsForTaxon/:taxon_id', (req, res, next) => {
+    const proteins = taxonomy.getProteinsForTaxon(Number(req.params.taxon_id));
+    res.status(200).json({
+        items: proteins,
+        total: proteins.length
+    });
+});
+
+/*
+// 1. Init: загружаем дерево
+GET /api/getTaxonomyFor/2759
+
+// 2. На клик узла в дереве
+GET /api/getProteinsForTaxon/33154
+→ получаешь proteins с триммингом для таблицы
+
+// 3. На клик protein row
+GET /api/getProteinDetails/C4WXC1
+→ получаешь полный объект для detail modal
+*/
+
 //ERROR Middleware
 app.use((err, req, res, next) => {
     console.error(err);
