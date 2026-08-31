@@ -52,9 +52,11 @@ const LeadingPage = () => {
 
     const handleSearch = async () => {
         navigate("/proteins", {
-            state: 
-            query,
-            filters
+            state: {
+                query,
+                filters,
+                filtersAreVisible
+            }
         });
     };
 

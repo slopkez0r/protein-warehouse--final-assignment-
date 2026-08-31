@@ -51,6 +51,89 @@ input {
   font-family: inherit;
 }
 
+.warehouse-table-row:hover td {
+  background: rgba(94, 234, 212, 0.08) !important;
+  color: var(--text) !important;
+}
+
+.warehouse-native-select-root {
+  min-width: 140px;
+}
+
+.warehouse-native-select-label {
+  color: rgba(214, 225, 236, 0.72) !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
+  margin-bottom: 8px !important;
+}
+
+.warehouse-native-select {
+  min-width: 140px !important;
+  min-height: 38px !important;
+  background: rgba(7, 19, 27, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border-radius: 10px !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  font-size: 0.9rem !important;
+}
+
+.warehouse-native-select:focus {
+  border-color: rgba(94, 234, 212, 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.14) !important;
+}
+
+.warehouse-pagination-root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warehouse-pagination-control {
+  background: rgba(8, 19, 27, 0.8) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+.warehouse-pagination-control:hover {
+  border-color: rgba(94, 234, 212, 0.4) !important;
+}
+
+.warehouse-pagination-active {
+  background: linear-gradient(180deg, #7fece4 0%, #64e1d4 100%) !important;
+  border-color: rgba(94, 234, 212, 0.4) !important;
+  color: #031d1b !important;
+  box-shadow: 0 6px 18px rgba(94, 234, 212, 0.18) !important;
+}
+
+.warehouse-pagination-dots {
+  color: rgba(204, 220, 240, 0.72) !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.warehouse-table-card {
+  background: rgba(10, 20, 29, 0.76) !important;
+  border: 1px solid rgba(139, 166, 190, 0.22) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 12px 26px rgba(2, 9, 16, 0.28) !important;
+  padding: 18px 18px 14px !important;
+  overflow: hidden;
+}
+
+.warehouse-table-card table,
+.warehouse-table-card th,
+.warehouse-table-card td {
+  border-color: rgba(139, 166, 190, 0.22) !important;
+}
+
+.warehouse-table-toolbar {
+  padding: 0 4px 6px;
+}
+
 #root {
   min-height: 100vh;
 }

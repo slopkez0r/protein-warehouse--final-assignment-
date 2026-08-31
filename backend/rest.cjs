@@ -6,11 +6,9 @@ const express = require("express");
 //INSTANCES
 const app = express();
 const db = new dbHandler(path.join(__dirname, "./db/protein_warehouse.db"));
-const organism = new Organism(db);
 const protein = new Protein(db);
 const analytics = new WarehouseAnalytics(db);
 const taxonomy = new Taxonomy(db);
-const go = new GO(db);
 
 
 //PARAMS
@@ -46,6 +44,7 @@ app.post("/api/searchProteins", (req, res, next) => {
         order
     } = req.body ?? {};
 
+
     const requestedLimit = Number(pagination.limit);
     const requestedOffset = Number(pagination.offset);
 
@@ -57,6 +56,7 @@ app.post("/api/searchProteins", (req, res, next) => {
         ? Math.max(requestedOffset, 0)
         : 0;
 
+    console.log({query, filters, pagination, order});
     const result = analytics.globalSearch(
         query,
         filters,

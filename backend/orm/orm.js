@@ -494,7 +494,7 @@ class WarehouseAnalytics{
     }
 }
 
-module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
+module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy];
 
 
 //const taxonomy = new Taxonomy(db);
