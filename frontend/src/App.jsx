@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LeadingPage from "./Views/LeadingPage";
 import ProteinsPage from "./Views/ProteinsPage";
-import OrganismsPage from "./Views/OrganismsPage";
+import OrganismsPage from "./Views/ProteinDetails";
 import UploadPage from "./Views/UploadPage";
 import './App.css'
 import NavBar from "./components/navbar";
