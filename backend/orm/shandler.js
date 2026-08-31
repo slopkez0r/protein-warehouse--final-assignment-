@@ -40,6 +40,17 @@ class DbHandler{
         return this.#loadDb(sql)["COUNT(*)"];
     }
 
+    countMany(model, search){
+        const countSearch = {
+            ...search,
+            order: undefined,
+            pagination: undefined
+        };
+        const rows = this.searchMany(model, countSearch, ["COUNT(*) AS total"]);
+
+        return rows[0]?.total ?? 0;
+    }
+
     createOne(model_name, record){
         const columns = Object.keys(record).join(", ");
         const values = Object.values(record).map((x) => this.#checktype(x)).join(", ");
@@ -118,10 +129,12 @@ class DbHandler{
         return this.#loadDb(sql);
     }
 
-    searchMany(model, search){
+    searchMany(model, search, returnFields = null,){
         const params = [];
 
-        var statement = `SELECT * FROM ${model} `;
+        const fields = returnFields?.length ? returnFields.join(", ") : "*";
+
+        var statement = `SELECT ${fields} FROM ${model} `;
         
         const q = search.query;
         const f = search.filters;
@@ -139,7 +152,7 @@ class DbHandler{
             
         }
         
-        if(f){
+        if(f && Object.keys(f).length > 0){
             const filters = [];
             for(const [filter, body] of Object.entries(f)){
                 if(filter.includes("_range")){
@@ -147,6 +160,13 @@ class DbHandler{
                     params.push(body.min);
                     params.push(body.max);
                     filters.push(`${field} >= ? AND ${field} <= ?`);
+                }else if(body.operator === "IN"){
+                    if(!Array.isArray(body.value) || body.value.length === 0){
+                        return [];
+                    }
+                    const placeholders = body.value.map(()=>"?").join(", ");
+                    params.push(...body.value);
+                    filters.push(`${filter} IN  (${placeholders})`);
                 }else{
                     params.push(body.value);
                     filters.push(`${filter} ${body.operator} ?`);

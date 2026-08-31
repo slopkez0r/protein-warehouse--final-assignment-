@@ -38,14 +38,32 @@ app.get('/api/getFiltersRange', (req, res, next) =>{
 });
 
 
-app.post('/api/searchProteins', (req, res, next) => {
-    const body = req.body;
-    console.log(body);
+app.post("/api/searchProteins", (req, res, next) => {
+    const {
+        query = "",
+        filters = {},
+        pagination = {},
+        order
+    } = req.body ?? {};
 
-    const search = analytics.globalSearch(body.query, body.filters);
-    console.log(search.length);
+    const requestedLimit = Number(pagination.limit);
+    const requestedOffset = Number(pagination.offset);
 
-    res.status(200).json(search);
+    const limit = Number.isInteger(requestedLimit)
+        ? Math.min(Math.max(requestedLimit, 1), 100)
+        : 25;
+
+    const offset = Number.isInteger(requestedOffset)
+        ? Math.max(requestedOffset, 0)
+        : 0;
+
+    const result = analytics.globalSearch(
+        query,
+        filters,
+        { limit, offset },
+        order
+    );
+    res.status(200).json(result);
 });
 
 //ERROR Middleware

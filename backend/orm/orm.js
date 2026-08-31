@@ -166,9 +166,17 @@ class WarehouseAnalytics{
         return undefined;
     }
 
-    globalSearch(query, filters = {} ){
+    globalSearch(query,
+                filters = {},
+                pagination = {limit: 25, offset: 0},
+                order = {field: "entry_name", direction: "asc"}
+        ){
         
         let remainingQuery = String(query ?? "").trim();
+
+        const effectiveFilters = {
+            ...filters
+        };
 
         const bestTaxonomyCandidate = remainingQuery ? this.#findBestCandidate("taxonomy",
                                         remainingQuery,
@@ -177,9 +185,12 @@ class WarehouseAnalytics{
                                         )
                                         :undefined;
         
-        //go to implement
         if(bestTaxonomyCandidate){
             remainingQuery = remainingQuery.replace(bestTaxonomyCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); //regex für entfernung der leerzeichen
+            effectiveFilters.organism_taxon_id = {
+                operator : "=",
+                value: bestTaxonomyCandidate.taxon_id
+            };
         }
         
         const bestGOCandidate = remainingQuery ? this.#findBestCandidate("go_term",
@@ -189,44 +200,89 @@ class WarehouseAnalytics{
                                                         ) : undefined;
         
         if(bestGOCandidate){
-            remainingQuery = remainingQuery.replace(bestGOCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); 
+            remainingQuery = remainingQuery.replace(bestGOCandidate.matchedNgram, "").replace(/\s+/g, " ").trim();
+            const proteinGoMatches = this.db.searchMany("protein_go", {
+                    filters: {
+                        go_id: {
+                            operator: "=",
+                            value: bestGOCandidate.go_id
+                        }
+                    }
+                },
+                ["protein_entry_id"]
+            );
+            const proteinIds = [
+            ...new Set(
+                    proteinGoMatches.map(
+                        (row) => row.protein_entry_id
+                    )
+                )
+                ];
+
+            if(proteinIds.length == 0){
+                return {
+                    items: [],
+                    total: 0,
+                    limit: pagination.limit,
+                    offset: pagination.offset
+                }
+            }
+
+            effectiveFilters.entry_id = {
+                operator: "IN",
+                value: proteinIds
+            };
         }
-        
-        const proteinSearch = this.db.searchMany("protein", {
+
+        const baseSearch = {
             query: {
                 textSearch: remainingQuery,
-                referenceFields: ["protein_names", "entry_name", "function", "pathway", "domain", "protein_families", "keywords", "gene_names"]
+                referenceFields: [
+                    "protein_names",
+                    "entry_name",
+                    "function",
+                    "pathway",
+                    "domain",
+                    "protein_families",
+                    "keywords",
+                    "gene_names"
+                ]
             },
-            filters: {
-                ...filters,
-                ...(bestTaxonomyCandidate ? { //spread vom nötigen Objekt
-                    organism_taxon_id: {
-                    operator : "=",
-                        value: bestTaxonomyCandidate.taxon_id
-                    }
-                }:{})
-            }
-        });
+            filters: effectiveFilters
+        };
 
-        if (bestGOCandidate){
-            const proteinGoMatches = this.db.searchMany("protein_go", {
-                filters: {
-                    go_id: {
-                        operator: "=",
-                        value: bestGOCandidate.go_id
-                    }
-                }
-            });
+        const total = this.db.countMany(
+            "protein",
+            baseSearch
+        );
 
-            const goProteinIds = new Set(
-                proteinGoMatches.map(row => row.protein_entry_id)
-            );
+        const items = this.db.searchMany(
+            "protein",
+            {
+                ...baseSearch,
+                order,
+                pagination
+            },
+            [
+                "entry_id",
+                "entry_name",
+                "protein_names",
+                "organism_taxon_id",
+                "length",
+                "mass",
+                "reviewed",
+                "annotation_score"
+            ]
+        );
 
-            return proteinSearch.filter(protein =>
-                goProteinIds.has(protein.entry_id)
-            );
-        }
-        return proteinSearch;
+        return {
+            items,
+            total,
+            limit: pagination.limit,
+            offset: pagination.offset,
+            page: Math.floor(pagination.offset/pagination.limit) + 1,
+            totalPages: Math.ceil(total/pagination.limit)
+        };
     }
 }
 
@@ -244,6 +300,10 @@ class Model{
 
     getCount(){
         return this.db.getCount(this.constructor.name.toLowerCase());
+    }
+
+    countMany(){
+        return this.db.countMany(this.constructor.name.toLowerCase());
     }
 }
 
@@ -442,8 +502,8 @@ module.exports = [WarehouseAnalytics, Protein, Organism, Taxonomy, GO];
 //const taxonomy = new Taxonomy(db);
 //console.dir(taxonomy.getSubtree(40674), { depth: null });
 
-//const testAnalytics = new WarehouseAnalytics(db);
-//console.log(testAnalytics.globalSearch("7029 anamorsin"));
+const testAnalytics = new WarehouseAnalytics(db);
+console.log(testAnalytics.globalSearch("7029 anamorsin"));
 
 //console.log(testAnalytics.getDataSunburst());
 
