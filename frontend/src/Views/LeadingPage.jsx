@@ -2,19 +2,21 @@ import { useEffect, useState } from "react";
 import AdvancedFilters from "../components/advancedFilters";
 import { SunburstChart } from "../components/sunburst";
 import { StatCard } from "../components/cards";
+import {useNavigate} from "react-router-dom";
 
 const LeadingPage = () => {
+    const navigate = useNavigate();
     const [leadingContent, setLeadingContent] = useState(null);
     const [filterRanges, setFilterRanges] = useState(null);
     const [query, setQuery] = useState("");
     const [filtersAreVisible, setFiltersAreVisible] = useState(false);
     const [filters, setFilters] = useState({
-        organism: "",
+        organism_taxon_id: null,
         reviewed: null,
-        proteinExistence: null,
-        length: null,
-        mass: null,
-        annotationScore: 0
+        protein_existence: null,
+        length_range: null,
+        mass_range: null,
+        annotation_score: null
     });
 
     useEffect(() => {
@@ -33,11 +35,11 @@ const LeadingPage = () => {
             setFilterRanges(data);
             setFilters(prev => ({
                 ...prev,
-                length: [
+                length_range: [
                     data.lengthRange.min,
                     data.lengthRange.max
                 ],
-                mass: [
+                mass_range: [
                     data.massRange.min,
                     data.massRange.max
                 ]
@@ -48,9 +50,20 @@ const LeadingPage = () => {
         loadRanges();
     }, []);
 
-    const handleSearch = () => {
-        console.log("query:", query);
-        console.log("filters:", filters);
+    const handleSearch = async () => {
+        try {
+            const proteins = await search(filtersAreVisible, query, filters);
+            navigate("/proteins", {
+                state: {
+                    proteins,
+                    query,
+                    filters
+                }
+            });
+        }catch(error){
+            console.error(error);
+        }
+
     };
 
     return (
@@ -93,7 +106,6 @@ const LeadingPage = () => {
                         filterRanges={filterRanges}
                         filters={filters}
                         setFilters={setFilters}
-                        onApply={handleSearch}
                     />
                 </div>
             )}
@@ -128,6 +140,44 @@ export async function getLeadingContent() {
         throw new Error("Failed to fetch leading content");
     }
 
+    return response.json();
+}
+
+export async function search(filtersAreVisible, query, filters){
+    const searchObject = {
+        query
+    }
+
+    if(filtersAreVisible){
+        searchObject.filters = {};
+        for(const[key, value] of Object.entries(filters)){
+            if(value!=null){
+                if(key == "mass_range" || key == "length_range"){
+                    searchObject.filters[key] = {
+                        min: value[0],
+                        max: value[1]
+                    }
+                }else{
+                    searchObject.filters[key] = {
+                        operator: "=",
+                        value
+                    }
+                }
+            }
+        }
+    }
+    
+    const response = await fetch('/api/searchProteins', {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(searchObject)
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch protein data");
+    }
     return response.json();
 }
 

@@ -37,6 +37,17 @@ app.get('/api/getFiltersRange', (req, res, next) =>{
     });
 });
 
+
+app.post('/api/searchProteins', (req, res, next) => {
+    const body = req.body;
+    console.log(body);
+
+    const search = analytics.globalSearch(body.query, body.filters);
+    console.log(search.length);
+
+    res.status(200).json(search);
+});
+
 //ERROR Middleware
 app.use((err, req, res, next) => {
     console.error(err);

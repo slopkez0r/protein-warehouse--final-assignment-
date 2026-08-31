@@ -168,27 +168,28 @@ class WarehouseAnalytics{
 
     globalSearch(query, filters = {} ){
         
-        let remainingQuery = query;
+        let remainingQuery = String(query ?? "").trim();
 
-        const bestTaxonomyCandidate = this.#findBestCandidate("taxonomy",
+        const bestTaxonomyCandidate = remainingQuery ? this.#findBestCandidate("taxonomy",
                                         remainingQuery,
                                         ["scientific_name","common_name", "taxon_id"],
                                         "scientific_name"
-                                        );
+                                        )
+                                        :undefined;
         
         //go to implement
         if(bestTaxonomyCandidate){
             remainingQuery = remainingQuery.replace(bestTaxonomyCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); //regex für entfernung der leerzeichen
         }
         
-        const bestGOCandidate = this.#findBestCandidate("go_term",
+        const bestGOCandidate = remainingQuery ? this.#findBestCandidate("go_term",
                                                         remainingQuery,
                                                         ["go_id", "name"],
                                                         "name"
-                                                        );
+                                                        ) : undefined;
         
         if(bestGOCandidate){
-            remainingQuery = remainigQuery.replace(bestGOCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); 
+            remainingQuery = remainingQuery.replace(bestGOCandidate.matchedNgram, "").replace(/\s+/g, " ").trim(); 
         }
         
         const proteinSearch = this.db.searchMany("protein", {

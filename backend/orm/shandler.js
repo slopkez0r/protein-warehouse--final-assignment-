@@ -126,7 +126,7 @@ class DbHandler{
         const q = search.query;
         const f = search.filters;
         const o = search.order;
-        if(q){
+        if(q?.textSearch?.trim()){
             const query = [];
             for(const field of q.referenceFields){
                 params.push(`%${q.textSearch}%`);
@@ -143,9 +143,10 @@ class DbHandler{
             const filters = [];
             for(const [filter, body] of Object.entries(f)){
                 if(filter.includes("_range")){
+                    const field = filter.replace("_range", "");
                     params.push(body.min);
                     params.push(body.max);
-                    filters.push(`${filter} >= ? AND ${filter} <= ?`);
+                    filters.push(`${field} >= ? AND ${field} <= ?`);
                 }else{
                     params.push(body.value);
                     filters.push(`${filter} ${body.operator} ?`);

@@ -3,9 +3,9 @@ import {TextFilter, SelectFilter, RangeFilter, RatingFilter} from "./FilterField
 
 const filterDefinitions = [
     {
-        key: "organism",
-        label: "Organism",
-        placeholder: "e.g. Human",
+        key: "organism_taxon_id",
+        label: "Organism Taxon ID",
+        placeholder: "e.g. 9606",
         type: "TextFilter"
     },
     {
@@ -13,36 +13,36 @@ const filterDefinitions = [
         label: "Review Status",
         placeholder: "Select",
         type: "SelectFilter",
-        values: ["Reviewed", "Unreviewed", "Any"]
+        values: ["0", "1"]
     },
     {
-        key: "proteinExistence",
+        key: "protein_existence",
         label: "Protein Existence",
         placeholder: "Select",
         type: "SelectFilter",
-        values: ["Uncertain", "Protein level", "Transcript level", "Homology", "Predicted"]
+        values: ["Uncertain", "Evidence at protein level", "Transcript level", "Inferred from homology", "Predicted"]
 
     },
     {
-        key: "length",
+        key: "length_range",
         label: "Protein Length",
         type: "RangeFilter",
         rangeKey: "lengthRange"
     },
     {
-        key: "mass",
+        key: "mass_range",
         label: "Protein mass",
         type: "RangeFilter",
         rangeKey: "massRange"
     },
     {
-        key: "annotationScore",
+        key: "annotation_score",
         label: "Annotation Score",
         type: "RatingFilter"
     }
 ];
 
-const AdvancedFilters = ({filterRanges, filters, setFilters, onApply }) => {
+const AdvancedFilters = ({filterRanges, filters, setFilters}) => {
 
     const handleChange = (field, value) => {
         setFilters(prevFilters => ({
@@ -53,12 +53,12 @@ const AdvancedFilters = ({filterRanges, filters, setFilters, onApply }) => {
 
     const handleClear = () => {
         setFilters({
-            organism: "",
+            organism_taxon_id: null,
             reviewed: null,
-            proteinExistence: null,
-            length: [0, 10000],
-            mass: [0, 10000],
-            annotationScore: 0
+            protein_existence: null,
+            length_range: null,
+            mass_range: null,
+            annotation_score: null
         });
     };
 
@@ -98,7 +98,7 @@ const AdvancedFilters = ({filterRanges, filters, setFilters, onApply }) => {
                     label={filter.label}
                     min = {range.min}
                     max = {range.max}
-                    value = {filters[filter.key]}
+                    value = {filters[filter.key] ?? [range.min, range.max]}
                     onChange={(value) =>
                         handleChange(filter.key, value)
                     }
@@ -132,12 +132,8 @@ const AdvancedFilters = ({filterRanges, filters, setFilters, onApply }) => {
             </Grid>
 
             <Group>
-                <button type="button" className="filter-button filter-button-primary" onClick={onApply}>
-                    Apply filters
-                </button>
-
                 <button type="button" className="filter-button filter-button-ghost" onClick={handleClear}>
-                    Clear
+                    Clear Filters
                 </button>
             </Group>
         </Stack>
