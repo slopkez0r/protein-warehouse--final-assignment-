@@ -197,6 +197,13 @@ class Protein extends Model {
         return this.db.updateOne(this.constructor.name.toLowerCase(), record,"entry_id");
     }
 
+    deleteOne(entry_id){
+        return this.db.deleteOne(this.constructor.name.toLowerCase(), {
+            entry_id,
+            operator: "="
+        });
+    }
+
     getProteinDetails(entry_id){
         const protein = this.db.search("protein", {
             "entry_id":entry_id,

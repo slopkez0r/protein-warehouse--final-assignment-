@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Box, Stack, Group, Text, Button, Textarea, ActionIcon, Tooltip, Rating, CopyButton, Loader } from "@mantine/core";
+import { Box, Stack, Group, Text, Button, Textarea, ActionIcon, Tooltip, Rating, CopyButton, Loader, SimpleGrid } from "@mantine/core";
 import { IconArrowLeft, IconCopy, IconCheck, IconEdit, IconTrash } from "@tabler/icons-react";
 
 const ProteinDetails = () => {
@@ -132,40 +132,32 @@ const ProteinDetails = () => {
                     <Text size="sm" fw={700} tt="uppercase" mb="md" c="rgba(214, 225, 236, 0.72)">
                         General
                     </Text>
-                    <Stack gap="md">
-                        <Group justify="space-between">
-                            <Box>
-                                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Entry name</Text>
-                                <Text>{protein.entry_name}</Text>
-                            </Box>
-                            <Box>
-                                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Gene</Text>
-                                <Text>{protein.gene_names || "-"}</Text>
-                            </Box>
-                        </Group>
-
-                        <Group justify="space-between">
-                            <Box>
-                                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Length</Text>
-                                <Text>{protein.length} aa</Text>
-                            </Box>
-                            <Box>
-                                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Mass</Text>
-                                <Text>{protein.mass} Da</Text>
-                            </Box>
-                            <Box>
-                                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Protein existence</Text>
-                                <Text>{protein.protein_existence || "-"}</Text>
-                            </Box>
-                        </Group>
-
-                        <Group justify="space-between">
-                            <Box>
-                                <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Annotation</Text>
-                                <Rating value={protein.annotation_score || 0} readOnly />
-                            </Box>
-                        </Group>
-                    </Stack>
+                    <SimpleGrid cols={3} spacing="md" verticalSpacing="md">
+                        <Box>
+                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Entry name</Text>
+                            <Text>{protein.entry_name}</Text>
+                        </Box>
+                        <Box>
+                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Gene</Text>
+                            <Text>{protein.gene_names || "-"}</Text>
+                        </Box>
+                        <Box>
+                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Protein existence</Text>
+                            <Text>{protein.protein_existence || "-"}</Text>
+                        </Box>
+                        <Box>
+                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Length</Text>
+                            <Text>{protein.length} aa</Text>
+                        </Box>
+                        <Box>
+                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Mass</Text>
+                            <Text>{protein.mass} Da</Text>
+                        </Box>
+                        <Box>
+                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>Annotation</Text>
+                            <Rating value={protein.annotation_score || 0} readOnly />
+                        </Box>
+                    </SimpleGrid>
                 </Box>
 
                 {/* Function Section */}

@@ -100,18 +100,10 @@ app.post('/api/createProtein', (req, res, next) => {
     res.status(200).json({ success: true });
 });
 
-/*
-// 1. Init: загружаем дерево
-GET /api/getTaxonomyFor/2759
-
-// 2. На клик узла в дереве
-GET /api/getProteinsForTaxon/33154
-→ получаешь proteins с триммингом для таблицы
-
-// 3. На клик protein row
-GET /api/getProteinDetails/C4WXC1
-→ получаешь полный объект для detail modal
-*/
+app.delete('/api/deleteProtein/:id', (req, res, next) => {
+    protein.deleteOne(req.params.id);
+    res.status(200).json({ success: true });
+});
 
 //ERROR Middleware
 app.use((err, req, res, next) => {
