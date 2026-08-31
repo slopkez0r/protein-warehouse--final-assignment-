@@ -17,7 +17,7 @@ function App() {
                 <Routes>
                     <Route path="/" element={<LeadingPage />} />
                     <Route path="/proteins" element={<ProteinsPage />} />
-                    <Route path="/organisms" element={<OrganismsPage />} />
+                    <Route path="/taxonomy" element={<taxonomy />} />
                     <Route path="/upload" element={<UploadPage />} />
                 </Routes>
             </BrowserRouter>

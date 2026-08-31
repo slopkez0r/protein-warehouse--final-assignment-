@@ -8,6 +8,10 @@ class Model{
     constructor(db){
         this.db = db;
     }
+    readOne(id){
+        return this.db.readOne(id);
+    }
+
     readMany(){
         return this.db.readAll(this.constructor.name.toLowerCase());
     }
@@ -22,6 +26,10 @@ class Model{
 
     countMany(){
         return this.db.countMany(this.constructor.name.toLowerCase());
+    }
+
+    updateOne(id){
+        return this.db.updateOne(this.constructor.name.toLowerCase());
     }
 }
 

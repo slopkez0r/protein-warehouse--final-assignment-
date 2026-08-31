@@ -79,6 +79,17 @@ app.get('/api/getProteinsForTaxon/:taxon_id', (req, res, next) => {
     });
 });
 
+app.post('/api/updateProtein', (req, res, next) => {
+    const record = req.body;
+    protein.updateOne(record);
+    res.status(200);
+});
+
+app.get('/api/getProteinDetails/:id', (req, res, next) => {
+    const result = protein.readOne(req.params.id);
+    res.status(200).json(result);
+});
+
 /*
 // 1. Init: загружаем дерево
 GET /api/getTaxonomyFor/2759

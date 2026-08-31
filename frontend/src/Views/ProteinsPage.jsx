@@ -77,6 +77,11 @@ const ProteinsPage = () => {
 
     const handleShow = (id) => {
         console.log("open protein details", id);
+        navigate("/ProteinDetails", {
+            state: {
+                id
+            }
+        });
     };
 
     return (
