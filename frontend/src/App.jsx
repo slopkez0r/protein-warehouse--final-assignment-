@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LeadingPage from "./Views/LeadingPage";
 import ProteinsPage from "./Views/ProteinsPage";
-import OrganismsPage from "./Views/ProteinDetails";
+import ProteinDetails from "./Views/ProteinDetails";
 import UploadPage from "./Views/UploadPage";
 import './App.css'
 import NavBar from "./components/navbar";
@@ -17,7 +17,7 @@ function App() {
                 <Routes>
                     <Route path="/" element={<LeadingPage />} />
                     <Route path="/proteins" element={<ProteinsPage />} />
-                    <Route path="/taxonomy" element={<taxonomy />} />
+                    <Route path="/protein-details" element={<ProteinDetails />} />
                     <Route path="/upload" element={<UploadPage />} />
                 </Routes>
             </BrowserRouter>

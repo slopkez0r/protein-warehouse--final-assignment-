@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Box, Group, Loader, Stack } from "@mantine/core";
 import ModelTable from "../components/table";
 import FiltersSidebar from "../components/filtersSidebar";
 
 const ProteinsPage = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const [query, setQuery] = useState(location.state?.query ?? "");
     const [filters, setFilters] = useState(location.state?.filters ?? {});
     const [page, setPage] = useState(1);
@@ -76,8 +77,7 @@ const ProteinsPage = () => {
     };
 
     const handleShow = (id) => {
-        console.log("open protein details", id);
-        navigate("/ProteinDetails", {
+        navigate("/protein-details", {
             state: {
                 id
             }
@@ -111,7 +111,7 @@ const ProteinsPage = () => {
                             idField="entry_id"
                         />
                     ) : (
-                        <Loader size={50} />
+                        <Box p="lg" ta="center"><Loader size={50} /></Box>
                     )}
                 </Box>
             </Group>

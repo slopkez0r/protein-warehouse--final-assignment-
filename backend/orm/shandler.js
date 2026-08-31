@@ -59,8 +59,9 @@ class DbHandler{
         this.#persistDb(sql);
     }
 
-    readOne(model_name, id){
-        const sql = `SELECT * FROM ${model_name.toUpperCase()} WHERE id = ${id};`;
+    readOne(model_name, id, id_column){
+        const sql = `SELECT * FROM ${model_name.toUpperCase()} WHERE ${id_column} = ${this.#checktype(id)};`;
+        console.log(sql);
         return this.#loadDb(sql);
     }
 
@@ -86,13 +87,13 @@ class DbHandler{
         this.#persistDb(sql);
     }
 
-    updateOne(model_name, record){
+    updateOne(model_name, record, id_field){
 
-        if (!record.id){throw new Error("id is required");}
+        if (!record[id_field]){throw new Error("id is required");}
 
-        if(this.readOne(model_name, record.id)){
+        if(this.readOne(model_name, record[id_field], id_field)){
             const columns = Object.keys(record);
-            const index_id = columns.indexOf("id");
+            const index_id = columns.indexOf(`${id_field}`);
             const values = Object.values(record);
 
             const assignments = [];
@@ -104,7 +105,7 @@ class DbHandler{
                 }
             }
             const str = assignments.join(", ");
-            const sql = `UPDATE ${model_name.toUpperCase()} SET ${str} WHERE id = ${values[index_id]};`
+            const sql = `UPDATE ${model_name.toUpperCase()} SET ${str} WHERE ${id_field} = ${this.#checktype(values[index_id])};`
             this.#persistDb(sql);   
         }else{
             throw new Error("Object does not exist");

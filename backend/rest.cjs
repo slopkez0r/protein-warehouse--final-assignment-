@@ -82,7 +82,7 @@ app.get('/api/getProteinsForTaxon/:taxon_id', (req, res, next) => {
 app.post('/api/updateProtein', (req, res, next) => {
     const record = req.body;
     protein.updateOne(record);
-    res.status(200);
+    res.status(200).json({ success: true });
 });
 
 app.get('/api/getProteinDetails/:id', (req, res, next) => {

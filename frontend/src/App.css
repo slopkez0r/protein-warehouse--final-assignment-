@@ -153,8 +153,7 @@ input {
 }
 
 .topbar {
-  max-width: 1180px;
-  margin: 0 auto;
+  width: 100%;
   min-height: 72px;
   padding: 0 32px;
   display: flex;
