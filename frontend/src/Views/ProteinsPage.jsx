@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Box, Group, Loader, Stack } from "@mantine/core";
 import ModelTable from "../components/table";
+import FiltersSidebar from "../components/filtersSidebar";
 
 const ProteinsPage = () => {
     const location = useLocation();
@@ -11,6 +12,25 @@ const ProteinsPage = () => {
     const [pageSize, setPageSize] = useState(25);
     const [dataLoaded, setDataLoaded] = useState(false);
     const [tableData, setTableData] = useState({ items: [], total: 0, page: 1, totalPages: 1 });
+    const [filterRanges, setFilterRanges] = useState(null);
+
+    useEffect(() => {
+        const loadFilterRanges = async () => {
+            try {
+                const response = await fetch("/api/getFiltersRange");
+                if (!response.ok) {
+                    throw new Error("Failed to load filter ranges");
+                }
+                const data = await response.json();
+                setFilterRanges(data);
+            } catch (error) {
+                console.error("Failed to load filter ranges:", error);
+                setFilterRanges(null);
+            }
+        };
+
+        loadFilterRanges();
+    }, []);
 
     useEffect(() => {
         let isMounted = true;
@@ -18,7 +38,6 @@ const ProteinsPage = () => {
         const loadData = async () => {
             try {
                 const data = await search(
-                    Boolean(location.state?.filtersAreVisible),
                     {
                         limit: pageSize,
                         offset: (page - 1) * pageSize
@@ -49,7 +68,7 @@ const ProteinsPage = () => {
         return () => {
             isMounted = false;
         };
-    }, [location.state?.filtersAreVisible, page, pageSize, query, filters]);
+    }, [page, pageSize, query, filters]);
 
     const handlePageSizeChange = (nextSize) => {
         setPageSize(nextSize);
@@ -62,8 +81,17 @@ const ProteinsPage = () => {
 
     return (
         <Box p="lg">
-            <Stack gap="lg">
-                <Group justify="space-between" align="flex-end">
+            <Group align="flex-start" gap="lg" wrap="nowrap" style={{ width: "100%" }}>
+                <Box w={300} miw={260} className="warehouse-sidebar">
+                    <h3 style={{ margin: "0 0 16px 0", fontSize: "0.9rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(214, 225, 236, 0.72)" }}>Filters</h3>
+                    <FiltersSidebar
+                        filterRanges={filterRanges}
+                        filters={filters}
+                        onFiltersChange={setFilters}
+                    />
+                </Box>
+
+                <Box style={{ flex: 1, width: "calc(100% - 300px - 16px)" }}>
                     {dataLoaded ? (
                         <ModelTable
                             columns={["entry_name", "organism_taxon_id", "length", "mass", "reviewed"]}
@@ -80,40 +108,41 @@ const ProteinsPage = () => {
                     ) : (
                         <Loader size={50} />
                     )}
-                </Group>
-            </Stack>
+                </Box>
+            </Group>
         </Box>
     );
 };
 
 export default ProteinsPage;
 
-export async function search(filtersAreVisible, pagination, order, query, filters) {
+export async function search(pagination, order, query, filters) {
     const searchObject = {
         query: query ?? ""
     };
-
-    if (filtersAreVisible) {
-        searchObject.filters = {};
-        for (const [key, value] of Object.entries(filters ?? {})) {
-            if (value != null) {
-                if (key === "mass_range" || key === "length_range") {
+    searchObject.filters = {};
+    for (const [key, value] of Object.entries(filters ?? {})) {
+        if (value != null) {
+            if (key === "mass_range" || key === "length_range") {
+                if (Array.isArray(value)) {
                     searchObject.filters[key] = {
                         min: value[0],
                         max: value[1]
                     };
-                } else {
-                    searchObject.filters[key] = {
-                        operator: "=",
-                        value
-                    };
                 }
+            } else {
+                searchObject.filters[key] = {
+                    operator: "=",
+                    value
+                };
             }
         }
     }
 
     searchObject.pagination = pagination ?? { limit: 25, offset: 0 };
     searchObject.order = order ?? { field: "entry_name", direction: "asc" };
+
+    console.log(searchObject);
 
     const response = await fetch("/api/searchProteins", {
         method: "POST",

@@ -1,7 +1,7 @@
-import { Grid, Group, Stack } from "@mantine/core";
+import { Box, Group, Stack } from "@mantine/core";
 import {TextFilter, SelectFilter, RangeFilter, RatingFilter} from "./FilterField";
 
-const filterDefinitions = [
+export const filterDefinitions = [
     {
         key: "organism_taxon_id",
         label: "Organism Taxon ID",
@@ -122,16 +122,14 @@ const AdvancedFilters = ({filterRanges, filters, setFilters}) => {
     };
 
     return (
-        <Stack>
-            <Grid>
-                {filterDefinitions.map(filter => (
-                    <Grid.Col span={4} key={filter.key}>
-                        {renderFilter(filter)}
-                    </Grid.Col>
-                ))}
-            </Grid>
+        <Stack gap="md" className="warehouse-sidebar-panel">
+            {filterDefinitions.map(filter => (
+                <Box key={filter.key}>
+                    {renderFilter(filter)}
+                </Box>
+            ))}
 
-            <Group>
+            <Group justify="flex-start" mt="sm">
                 <button type="button" className="filter-button filter-button-ghost" onClick={handleClear}>
                     Clear Filters
                 </button>
