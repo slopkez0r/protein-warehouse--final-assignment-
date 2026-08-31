@@ -1,18 +1,15 @@
 import { NavLink } from "react-router-dom";
 
 const navItems = [
-    { label: "Browse", to: "/" },
-    { label: "Blast", to: "/proteins" },
-    { label: "Downloads", to: "/organisms" },
-    { label: "API", to: "/upload" },
-    { label: "Docs", to: "/" },
+    { label: "Proteins", to: "/proteins" },
+    { label: "Organisms", to: "/organisms" },
+    { label: "Upload FASTA", to: "/upload" }
 ];
 
 const Navbar = () => {
     return (
         <header className="topbar">
             <NavLink to="/" className="brand-wrap" aria-label="Protein Warehouse home">
-                <span className="brand-mark">✦</span>
                 <span className="brand-text">PROTEIN WAREHOUSE</span>
             </NavLink>
 
