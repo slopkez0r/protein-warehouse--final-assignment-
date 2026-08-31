@@ -1,33 +1,23 @@
 import { useEffect, useState } from "react";
-import {Group, Button, Input, Card} from "@mantine/core";
 import AdvancedFilters from "../components/advancedFilters";
 import { SunburstChart } from "../components/sunburst";
-
 import { StatCard } from "../components/cards";
 
 const LeadingPage = () => {
-    //define states
-
     const [leadingContent, setLeadingContent] = useState(null);
-
     const [filterRanges, setFilterRanges] = useState(null);
-
     const [query, setQuery] = useState("");
-
     const [filtersAreVisible, setFiltersAreVisible] = useState(false);
-
     const [filters, setFilters] = useState({
         organism: "",
         reviewed: null,
         proteinExistence: null,
-        length:null,
-        mass:null,
+        length: null,
+        mass: null,
         annotationScore: 0
     });
 
-    //inital rendering
     useEffect(() => {
-        
         const loadData = async () => {
             const data = await getLeadingContent();
             setLeadingContent(data);
@@ -35,7 +25,7 @@ const LeadingPage = () => {
 
         const loadRanges = async () => {
             const response = await fetch("/api/getFiltersRange");
-            if(!response.ok){
+            if (!response.ok) {
                 throw new Error("Failed to load filter ranges");
             }
 
@@ -54,73 +44,79 @@ const LeadingPage = () => {
             }));
         };
 
-        loadData()
+        loadData();
         loadRanges();
     }, []);
 
     const handleSearch = () => {
         console.log("query:", query);
         console.log("filters:", filters);
-
-        // позже здесь:
-        // fetch("/api/search?...")
-
-        // или navigate("/proteins?...")
     };
 
     return (
-        <div>
-            <div>
-                <p>RELEASE 2026_08 - based on actual UniProt data</p>
-                <h1>Explore Animal Proteomes</h1>
-                <p>Sequence, structure and function - curated across taxa</p>
-            </div>
+        <main className="leading-page">
+            <section className="hero-section">
+                <p className="eyebrow">RELEASE 2026_08 — UNIPROT COMPATIBLE</p>
+                <h1 className="hero-title">Explore animal proteomes</h1>
+                <p className="hero-subtitle">
+                    Sequence, structure and function — curated across vertebrate and invertebrate taxa
+                </p>
+            </section>
 
-            <Group>
-                <Input
-                    placeholder="Taxon, UniProtID, GO Description..."
+            <div className="search-wrap">
+                <input
+                    className="search-input"
+                    type="text"
+                    placeholder="Taxon, UniProtID, GO description..."
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                 />
 
-                <Button onClick={handleSearch}>
+                <button type="button" className="search-button" onClick={handleSearch}>
                     Search
-                </Button>
-            </Group>
+                </button>
+            </div>
 
-            {filtersAreVisible && <AdvancedFilters
-                filterRanges = {filterRanges}
-                filters={filters}
-                setFilters={setFilters}
-                onApply={handleSearch}
-            />}
+            <div className="filters-trigger-wrap">
+                <button
+                    type="button"
+                    className="filters-toggle"
+                    onClick={() => setFiltersAreVisible(!filtersAreVisible)}
+                >
+                    {filtersAreVisible ? "Hide Advanced Filters" : "Advanced Filters"}
+                </button>
+            </div>
 
-            <Button onClick={()=> setFiltersAreVisible(!filtersAreVisible)}>
-                <Group>
-                    <div>
-                        {!filtersAreVisible ? "Show Advanced Filters": "Hide Advanced Filters"}
-                    </div>
-                </Group>
-            </Button>
+            {filtersAreVisible && (
+                <div className="advanced-filters-wrapper">
+                    <AdvancedFilters
+                        filterRanges={filterRanges}
+                        filters={filters}
+                        setFilters={setFilters}
+                        onApply={handleSearch}
+                    />
+                </div>
+            )}
 
-            <Group>
+            <div className="stats-grid">
                 {Object.entries(leadingContent?.stats ?? {}).map(([key, value]) => (
-                    <StatCard 
-                        key = {key}
-                        label = {key}
-                        startValue={0}
-                        targetValue = {value}
+                    <StatCard
+                        key={key}
+                        label={key}
+                        targetValue={value}
                     />
                 ))}
-            </Group>
+            </div>
 
-            <SunburstChart
-                ids = {leadingContent?.sunburstData?.ids ?? {}}
-                labels = {leadingContent?.sunburstData?.labels ?? {}}
-                parents = {leadingContent?.sunburstData?.parents ?? {}}
-                values = {leadingContent?.sunburstData?.values ?? {}}
-            />
-        </div>
+            <div className = "sunburstShell">
+                <SunburstChart
+                    ids={leadingContent?.sunburstData?.ids ?? {}}
+                    labels={leadingContent?.sunburstData?.labels ?? {}}
+                    parents={leadingContent?.sunburstData?.parents ?? {}}
+                    values={leadingContent?.sunburstData?.values ?? {}}
+                />
+            </div>
+        </main>
     );
 };
 

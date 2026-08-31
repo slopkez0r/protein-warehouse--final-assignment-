@@ -1,5 +1,4 @@
-import { Grid, Input, Group, Stack, Button } from "@mantine/core";
-import {useEffect, useState} from "react";
+import { Grid, Group, Stack } from "@mantine/core";
 import {TextFilter, SelectFilter, RangeFilter, RatingFilter} from "./FilterField";
 
 const filterDefinitions = [
@@ -133,13 +132,13 @@ const AdvancedFilters = ({filterRanges, filters, setFilters, onApply }) => {
             </Grid>
 
             <Group>
-                <Button onClick={onApply}>
+                <button type="button" className="filter-button filter-button-primary" onClick={onApply}>
                     Apply filters
-                </Button>
+                </button>
 
-                <Button onClick={handleClear}>
+                <button type="button" className="filter-button filter-button-ghost" onClick={handleClear}>
                     Clear
-                </Button>
+                </button>
             </Group>
         </Stack>
     );

@@ -1,25 +1,19 @@
-import {Stack, Card, RollingNumber} from "@mantine/core";
-import {useEffect, useState} from "react";
+import { Stack, Card, RollingNumber } from "@mantine/core";
+import { useEffect, useState } from "react";
 
-export const StatCard = ({label, targetValue}) => {
+export const StatCard = ({ label, targetValue }) => {
     const [value, setValue] = useState(0.0);
 
-    useEffect(()=>{
-        const timer = setTimeout( () =>{
-            setValue(targetValue);
-        }, 300);
-        return () => clearTimeout(timer); 
-    }, [targetValue]);
-
     return (
-        <Card shadow = "sm" padding = "lg" withBorder>
-            <Stack>
+        <Card className="stat-card" padding="lg" radius="md" withBorder>
+            <Stack gap="xs" className="stat-card-stack">
                 <h2>{label}</h2>
                 <RollingNumber
-                    value={value}
+                    value={targetValue}
                     thousandSeparator
                     fz="32px"
                     animationDuration={3000}
+                    className="stat-value"
                 />
             </Stack>
         </Card>

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LeadingPage from "./Views/LeadingPage";
 import ProteinsPage from "./Views/ProteinsPage";
@@ -9,13 +8,12 @@ import NavBar from "./components/navbar";
 
 function App() {
     return (
-
-        <div>
-            <div>
-                <h3> Protein Warehouse </h3>
-            </div>
+        <div className="app-shell">
             <BrowserRouter>
-                <NavBar/>
+                <div className="site-header">
+                    <NavBar />
+                </div>
+
                 <Routes>
                     <Route path="/" element={<LeadingPage />} />
                     <Route path="/proteins" element={<ProteinsPage />} />
